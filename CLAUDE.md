@@ -20,6 +20,8 @@ Muestra los proyectos de videojuegos en los que ha participado (rol, equipo, mot
 | `index.js` | Lógica del botón "Saber más / Ocultar". |
 | `CSS/style.css`, `JavaScript/index.js` | Copias antiguas **que no se usan**. Pendiente de eliminar. |
 | `CHANGELOG.md` | Historial de versiones. |
+| `serve.ps1` | Servidor local de staging (PowerShell, sin dependencias). |
+| `.claude/launch.json` | Configuración `staging` para que Claude arranque el servidor y lo abra en su navegador. |
 
 ### Añadir un proyecto nuevo
 Copiar un bloque `<section class="content_blocks">` de `index.html` (con su `<div class="separator">`) y cambiar título, subtítulo (`Motor | Género | Contexto`), textos, `src` del iframe de YouTube y enlace de descarga. Los proyectos van del más reciente o relevante al más antiguo.
@@ -31,9 +33,18 @@ Copiar un bloque `<section class="content_blocks">` de `index.html` (con su `<di
 | `main` | **prod** | La rama que publica GitHub Pages. Es lo que ve todo el mundo. **No se desarrolla directamente aquí.** |
 | `staging` | **staging** | Rama de desarrollo. Todo cambio se hace y se prueba aquí primero. |
 
-GitHub Pages solo publica una rama, así que **staging no tiene URL pública**. Para verlo:
-- Abrir `index.html` en el navegador, o
-- Servirlo en local: `python -m http.server 8000` y abrir http://localhost:8000
+GitHub Pages solo publica una rama, así que **staging no tiene URL pública: se ve en local** en http://localhost:8000.
+
+Arrancar el servidor de staging (desde la raíz del repo, con la rama `staging` activa):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File serve.ps1
+```
+
+- Puerto por defecto 8000; otro puerto: `-Port 8080`. Se para con Ctrl+C.
+- Envía `Cache-Control: no-store`, así que basta con recargar (F5) para ver los cambios.
+- Se ha elegido PowerShell porque en el equipo actual no hay Python ni Node. Si hay Python, `python -m http.server 8000` sirve igual.
+- Claude lo arranca con la configuración `staging` de `.claude/launch.json` (preview_start) y lo revisa en su navegador integrado, también a ancho móvil.
 
 ### Flujo de trabajo
 1. Trabajar en `staging` (`git switch staging`). Commits pequeños y descriptivos.

@@ -9,6 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - `CLAUDE.md` con la documentación del proyecto, el flujo staging → prod y los pendientes.
 - `CHANGELOG.md`.
 - Rama `staging` para desarrollo; `main` queda como producción.
+- Servidor local de staging `serve.ps1` (http://localhost:8000) y configuración `.claude/launch.json`.
 
 ## [0.1.0] - 2026-12-02
 
