@@ -1,279 +1,291 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-theme="dark">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio de Luis Fernández Freire, Game Designer: experiencia laboral, proyectos de videojuegos y contacto."
+          data-i18n-attr="content:meta.description">
+    <title data-i18n="meta.title">Portfolio: LFF, Game Designer</title>
+
+    <!-- Idioma y tema guardados: se aplican antes de pintar para evitar parpadeos -->
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('theme');
+                var lang = localStorage.getItem('lang');
+                if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+                if (lang === 'es' || lang === 'en') document.documentElement.lang = lang;
+            } catch (e) { /* sin almacenamiento: valores por defecto */ }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
     <link rel="stylesheet" href="style.css" />
-
-    <title>Porfolio: LFF, Game Designer</title>
-
 </head>
 <body>
     <!-- HEADER -->
     <header class="head">
-        <h2 class="logo">Luis Fernández Freire, Game Designer</h2>
-        <nav class="navbar">
-            <a href="#">Página principal</a>
-            <!-- <a href="#">Sobre mi</a> -->
+        <a class="logo" href="#top">Luis Fernández Freire<span>, Game Designer</span></a>
+
+        <button type="button" class="nav-toggle" aria-controls="nav" aria-expanded="false"
+                aria-label="Abrir menú" data-i18n-attr="aria-label:nav.menu">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <nav class="navbar" id="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.main">
+            <a href="#experiencia" data-i18n="nav.experience">Experiencia laboral</a>
+            <a href="#proyectos" data-i18n="nav.projects">Proyectos</a>
+            <button type="button" class="nav-link" id="contact-open" aria-haspopup="dialog" data-i18n="nav.contact">Contacto</button>
+
+            <div class="settings">
+                <button type="button" class="nav-link settings-btn" id="settings-btn"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu">
+                    <i class="fas fa-cog" aria-hidden="true"></i>
+                    <span data-i18n="nav.settings">Ajustes</span>
+                </button>
+
+                <div class="settings-menu" id="settings-menu" hidden>
+                    <div class="setting-row">
+                        <span class="setting-label"><i class="fas fa-globe" aria-hidden="true"></i> <span data-i18n="settings.language">Idioma</span></span>
+                        <div class="flags" role="group" aria-label="Idioma" data-i18n-attr="aria-label:settings.language">
+                            <button type="button" class="flag" data-lang="es" aria-pressed="true" lang="es" title="Español" aria-label="Español">
+                                <img src="img/flag-es.svg" alt="" width="32" height="32">
+                            </button>
+                            <button type="button" class="flag" data-lang="en" aria-pressed="false" lang="en" title="English" aria-label="English">
+                                <img src="img/flag-us.svg" alt="" width="32" height="32">
+                            </button>
+                        </div>
+                    </div>
+                    <div class="setting-row setting-row-end">
+                        <!-- Luna = modo oscuro, sol = modo claro. El CSS anima el cambio según data-theme; la etiqueta la pone index.js -->
+                        <button type="button" class="theme-btn" id="dark-switch" aria-label="Cambiar a modo claro">
+                            <i class="fas fa-moon theme-moon" aria-hidden="true"></i>
+                            <i class="fas fa-sun theme-sun" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </nav>
     </header>
 
-    <!-- Document -->
-    <!-- Gloom Reaper -->
-    <section class="content_gloom_reaper">
-        <h2 class="title">Gloom Reaper</h2>
-        <h3 class="subtitle"> Desarrollado en UE 4.27 | Beatem'up | Projecto de Final de Máster </h3>
-        <div class="box-text">
-            <p>
-                Durante 8 meses estuve colaborando en el desarrollo de este proyecto junto a un equipo de
-                <b style="color: white;">35 personas</b>. Mi <b style="color: white;">principal responsabilidad fue el diseño de los 2 enemigos</b>
-                que hay en el juego asi como su correspondiente parametrización.
+    <main id="top">
+        <!-- EXPERIENCIA LABORAL -->
+        <section class="section section-wide" id="experiencia" aria-labelledby="experiencia-title">
+            <h2 class="section-title" id="experiencia-title" data-i18n="tl.title">Experiencia laboral</h2>
+            <p class="section-intro" data-i18n="tl.intro">Mi recorrido formativo y profesional a lo largo del tiempo.</p>
 
-                Otros aspectos relevantes que hice fue el <b>diseño de niveles</b>, parametrización del
-                jugador y QA, participando en distintos playtesting para la recopilación de información y
-                mejorar el juego.
-                <br /><br />
-                En el siguiente video se muestra un gameplay del juego:
-            </p>
-        </div>
-
-        <iframe class="video" width="560" height="315"
-                src="https://www.youtube.com/embed/0yztCYtoYwA?mute=0&showinfo=0&controls=1&start=0"
-                title="YouTube video player" frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
-
-        <!-- More info -->
-        <div class="container-extra-info">
-            <div class="box-text" style="display: none;">
-                <p>
-                    <span class="read-more-text">
-                        Como ya he mencionado anteriormente, se ha realizado en colaboración con varias personas de
-                        distintos departamentos, para ser más precisos 6: Diseño, Programación, Producción,
-                        Marketing, Arte y Audio.
-                        <br /><br />
-                        Sin embargo, y a pesar de la cantidad de personas que eramos, la participación, la
-                        cooperación y el número de involucradas eran de unas pocas personas. Debido a esto y a como
-                        iba encaminado el desarrollo, nos vimos en la necesidad de establecer roles de líderes en
-                        los departamentos. En el caso de Diseño, tuve que asumir esa responsabilidad.
-                        <br /><br />
-                        Gracias a esta medida, a la restructuración de prioridades y a la coordinación con el líder
-                        de Programación, Marco Expósito Pérez, pudimos entregar y terminar el juego.
-                        <br /><br />
-                        Como Diseñador realice el diseño y funcionalidad de varios enemigos, en la verisón final del
-                        juego tan solo hay 2. Además, debido a las circunstancias que se dieron, los enemigos
-                        sufrieron diversas modificaciones con respecto a lo que se pensó en un principio, más por
-                        la necesidad de realizar el cambio debido a las dificultades que se presentaron que por el
-                        diseño en cuestión (p.e se tuvieron que quitar puntos débiles del enemigo del gusano debido
-                        a problemas de modelado y animación).
-                        <br /><br />
-                        También realice los diseños de los niveles de la mayor parte que hay en la versión final.
-                        Junto a Marco Expósito, me coordine con el para el pulido y el diseño de las zonas de combate.
-                        <br /><br />
-                        Otra de las que cosas relevantes que lleve a cabo fue estructurar el trabajo del departamento
-                        de Diseño y Arte en UE, ya que para trabajar en una misma zona del nivel y evitar
-                        solapamientos, tuvimos que separar las las zonas y a su vez subdividirlas en la parte de
-                        diseño y la parte de arte separadas, más tarde y validadas las zonas, se cargaban en una
-                        única escena que correspondía al nivel. También me tuve que encargar de asegurarme que lo
-                        implementado a nivel artístico nunca interfiriese en las escenas de Diseño.
-                        <br /><br />
-                        Por último cabe mencionar que participe en varios playtesting, recopilando información
-                        para corregir los distintos errores que habíamos cometido o que no habíamos tenido en cuenta.
-                        Así como realizar QA del juego y aportando material visual del error o bug que encontraba y de
-                        su correspndiente notificación siguiendo el procedimiento que teníamos.
-                    </span>
-                </p>
+            <!--
+                Cronograma horizontal. Se dibuja entero en index.js a partir de timeline-data.js
+                (puestos = círculos y barra verde, proyectos = rombos, en curso = azul con brillo).
+            -->
+            <div class="timeline" id="timeline">
+                <div class="tl-stage">
+                    <!-- Año enfocado y nº de proyectos de ese año; lo rellena index.js -->
+                    <div class="tl-yearbox" id="tl-yearbox"></div>
+                    <button type="button" class="tl-nav tl-prev" id="tl-prev" data-i18n-attr="aria-label:tl.prev" aria-label="Años anteriores">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <!-- Panel con la tarjeta del elemento seleccionado (imagen + datos), debajo del año; lo rellena index.js -->
+                    <div class="tl-detail" id="tl-detail" aria-live="polite"></div>
+                    <div class="tl-scroll">
+                        <div class="tl-canvas"></div>
+                    </div>
+                    <button type="button" class="tl-nav tl-next" id="tl-next" data-i18n-attr="aria-label:tl.next" aria-label="Años siguientes">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="tl-foot">
+                    <ul class="tl-legend" aria-hidden="true">
+                        <li class="is-current"><span class="lg lg-current"></span> <span data-i18n="tl.legend.current">En curso</span></li>
+                        <li><span class="lg lg-job"></span> <span data-i18n="tl.legend.job">Puesto de trabajo</span></li>
+                        <li><span class="lg lg-study"></span> <span data-i18n="tl.legend.study">Formación</span></li>
+                        <li><span class="lg lg-project"></span> <span data-i18n="tl.legend.project">Proyecto</span></li>
+                    </ul>
+                    <!-- El texto de los botones lo pone index.js (franjas de 4 años / vista completa; unir / desglosar) -->
+                    <div class="tl-actions">
+                        <button type="button" class="tl-full-btn" id="tl-split" aria-pressed="false">Desglosar puestos y formación</button>
+                        <button type="button" class="tl-full-btn" id="tl-full" aria-pressed="false">Ver cronograma completo</button>
+                    </div>
+                </div>
+                <noscript><p class="section-intro">Activa JavaScript para ver el cronograma.</p></noscript>
             </div>
-            <a class="btn read-more-btn">Saber más</a>
-        </div>
-        <!-- Enlace del juego -->
-        <div class="btn-container">
-            <a class="btn-link" href="https://store.steampowered.com/app/2378410/Gloom_Reaper/"><b>Descargar Gloom Reaper</b></a>
-        </div>
+        </section>
 
-    </section>
+        <div class="separator"><hr /></div>
 
-    <div class="separator"> <hr /> </div>
+        <!-- PROYECTOS -->
+        <section class="section" id="proyectos" aria-labelledby="proyectos-title">
+            <h2 class="section-title" id="proyectos-title" data-i18n="proj.title">Proyectos</h2>
 
-    <!-- The Root -->
-    <section class="content_blocks">
-        <h2 class="title">The Root</h2>
-        <h3 class="subtitle"> Desarrollado en Unity 2021.3.18f1 | Arcade, Puzzle | Global Game JAM: 2023 </h3>
-        <div class="box-text">
-            <p>
-                En un plazo de 48 horas desarrolle junto a 6 personas este proyecto para la GG JAM. La labor que
-                desempeñe durante todo ese tiempo fue como <b style="color: white;">diseñador y artista</b>.
-                <br /><br />
-                En el siguiente video se muestra un gameplay del juego:
-            </p>
-        </div>
+            <!-- Videojuegos -->
+            <div class="subsection" id="videojuegos">
+                <h3 class="subsection-title"><i class="fas fa-gamepad" aria-hidden="true"></i> <span data-i18n="proj.games">Videojuegos</span></h3>
 
-        <iframe class="video" width="560" height="315"
-                src="https://www.youtube.com/embed/lUzs9GHposM?mute=0&showinfo=0&controls=1&start=0"
-                title="YouTube video player" frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
+                <!-- Gloom Reaper -->
+                <article class="project">
+                    <h4 class="title">Gloom Reaper</h4>
+                    <p class="subtitle" data-i18n="p.gr.sub">Desarrollado en UE 4.27 | Beat 'em up | Proyecto de Final de Máster</p>
+                    <div class="box-text">
+                        <p data-i18n="p.gr.intro">Durante 8 meses estuve colaborando en el desarrollo de este proyecto junto a un equipo de <strong class="hl">35 personas</strong>. Mi <strong class="hl">principal responsabilidad fue el diseño de los 2 enemigos</strong> que hay en el juego, así como su correspondiente parametrización. Otros aspectos relevantes que hice fueron el <b>diseño de niveles</b>, la parametrización del jugador y QA, participando en distintos playtestings para la recopilación de información y mejorar el juego.</p>
+                        <p data-i18n="project.videolead">En el siguiente video se muestra un gameplay del juego:</p>
+                    </div>
 
-        <!-- More info -->
-        <div class="container-extra-info">
-            <div class="box-text" style="display: none;">
-                <p>
-                    <span class="read-more-text">
-                        El equipo estaba formado por 4 programadores, 2 músicos que nos apoyaron de forma telemática
-                        proporcionandonos efectos de sonido y música, y un diseñador (un servidor).
-                        <br /><br />
-                        Al final del evento, obtuvimos el <b style="color: white;"> premio al juego con la mejor
-                        temática</b> de la JAM en la Universidad Complutense de Madrid, que fue donde participamos.
-                        <b style="color: white;">La temática era <i>"raices"</i></b>, muchos se centraron en temas
-                        relacionados con la vegetación, nosotros en cambio decidimos arriesgarnos con algo más
-                        atrevido y relacionarlo con la carpeta o el directorio raíz de los ordenadores.
-                        <br /><br />
-                        En este proyecto colaboré con mis compañeros para implementar el diseño del juego,
-                        principalmente con el líder del equipo de programación, Marco Expósito. Una vez establecidas
-                        las mecánicas y el flujo del juego me centré en el apartado artístico debido a la asuencia
-                        de artistas en el equipo, realizando los fondos de las escenas del juego así como distintos
-                        iconos para indicar el estado del servidor y de los ficheros.
-                        <br /><br />
-                        La experiencia que se quería transmitir al jugador era la de usar un equipo informático
-                        antiguo intentando recordar una etapa cercana a finales del siglo XXI.
-                    </span>
-                </p>
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/0yztCYtoYwA?mute=0&showinfo=0&controls=1&start=0"
+                                title="Gameplay: Gloom Reaper" loading="lazy" frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen></iframe>
+                    </div>
+
+                    <div class="more">
+                        <div class="box-text" id="more-gr" hidden>
+                            <p data-i18n="p.gr.more">Como ya he mencionado, se ha realizado en colaboración con varias personas de distintos departamentos, para ser más precisos 6: Diseño, Programación, Producción, Marketing, Arte y Audio.<br /><br />Sin embargo, y a pesar de la cantidad de personas que éramos, la participación, la cooperación y el número de involucradas eran de unas pocas personas. Debido a esto y a cómo iba encaminado el desarrollo, nos vimos en la necesidad de establecer roles de líderes en los departamentos. En el caso de Diseño, tuve que asumir esa responsabilidad.<br /><br />Gracias a esta medida, a la reestructuración de prioridades y a la coordinación con el líder de Programación, Marco Expósito Pérez, pudimos entregar y terminar el juego.<br /><br />Como diseñador realicé el diseño y la funcionalidad de varios enemigos; en la versión final del juego tan solo hay 2. Además, debido a las circunstancias que se dieron, los enemigos sufrieron diversas modificaciones con respecto a lo que se pensó en un principio, más por la necesidad de realizar el cambio debido a las dificultades que se presentaron que por el diseño en cuestión (p. ej., se tuvieron que quitar puntos débiles del enemigo del gusano debido a problemas de modelado y animación).<br /><br />También realicé los diseños de los niveles de la mayor parte de lo que hay en la versión final. Junto a Marco Expósito, me coordiné con él para el pulido y el diseño de las zonas de combate.<br /><br />Otra de las cosas relevantes que llevé a cabo fue estructurar el trabajo de los departamentos de Diseño y Arte en UE: para trabajar en una misma zona del nivel y evitar solapamientos, tuvimos que separar las zonas y subdividirlas en una parte de diseño y otra de arte; más tarde, una vez validadas, se cargaban en una única escena que correspondía al nivel. También me tuve que encargar de asegurarme de que lo implementado a nivel artístico nunca interfiriese en las escenas de Diseño.<br /><br />Por último, cabe mencionar que participé en varios playtestings, recopilando información para corregir los distintos errores que habíamos cometido o que no habíamos tenido en cuenta, así como realizar QA del juego, aportando material visual del error o bug que encontraba y su correspondiente notificación siguiendo el procedimiento que teníamos.</p>
+                        </div>
+                        <button type="button" class="btn read-more-btn" aria-expanded="false" aria-controls="more-gr">Saber más</button>
+                    </div>
+
+                    <div class="btn-container">
+                        <a class="btn-link" href="https://store.steampowered.com/app/2378410/Gloom_Reaper/"><b><span data-i18n="project.download">Descargar</span> Gloom Reaper</b></a>
+                    </div>
+                </article>
+
+                <div class="separator"><hr /></div>
+
+                <!-- The Root -->
+                <article class="project">
+                    <h4 class="title">The Root</h4>
+                    <p class="subtitle" data-i18n="p.root.sub">Desarrollado en Unity 2021.3.18f1 | Arcade, Puzzle | Global Game Jam: 2023</p>
+                    <div class="box-text">
+                        <p data-i18n="p.root.intro">En un plazo de 48 horas desarrollé junto a 6 personas este proyecto para la GG JAM. La labor que desempeñé durante todo ese tiempo fue como <strong class="hl">diseñador y artista</strong>.</p>
+                        <p data-i18n="project.videolead">En el siguiente video se muestra un gameplay del juego:</p>
+                    </div>
+
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/lUzs9GHposM?mute=0&showinfo=0&controls=1&start=0"
+                                title="Gameplay: The Root" loading="lazy" frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen></iframe>
+                    </div>
+
+                    <div class="more">
+                        <div class="box-text" id="more-root" hidden>
+                            <p data-i18n="p.root.more">El equipo estaba formado por 4 programadores, 2 músicos que nos apoyaron de forma telemática proporcionándonos efectos de sonido y música, y un diseñador (un servidor).<br /><br />Al final del evento obtuvimos el <strong class="hl">premio al juego con la mejor temática</strong> de la JAM en la Universidad Complutense de Madrid, que fue donde participamos. <strong class="hl">La temática era <i>"raíces"</i></strong>; muchos se centraron en temas relacionados con la vegetación, nosotros en cambio decidimos arriesgarnos con algo más atrevido y relacionarlo con la carpeta o el directorio raíz de los ordenadores.<br /><br />En este proyecto colaboré con mis compañeros para implementar el diseño del juego, principalmente con el líder del equipo de programación, Marco Expósito. Una vez establecidas las mecánicas y el flujo del juego me centré en el apartado artístico debido a la ausencia de artistas en el equipo, realizando los fondos de las escenas del juego así como distintos iconos para indicar el estado del servidor y de los ficheros.<br /><br />La experiencia que se quería transmitir al jugador era la de usar un equipo informático antiguo, intentando recordar una etapa cercana a finales del siglo XX.</p>
+                        </div>
+                        <button type="button" class="btn read-more-btn" aria-expanded="false" aria-controls="more-root">Saber más</button>
+                    </div>
+
+                    <div class="btn-container">
+                        <a class="btn-link" href="https://popletox.itch.io/the-root"><b><span data-i18n="project.download">Descargar</span> The Root</b></a>
+                    </div>
+                </article>
+
+                <div class="separator"><hr /></div>
+
+                <!-- The Endless Fishing Sheep -->
+                <article class="project">
+                    <h4 class="title">The Endless Fishing Sheep</h4>
+                    <p class="subtitle" data-i18n="p.efs.sub">Desarrollado en Unity 2021.3.18f1 | Arcade, Supervivencia | JAM, Madrid in Game: Octubre 2023</p>
+                    <div class="box-text">
+                        <p data-i18n="p.efs.intro">En el transcurso de 48 horas y en colaboración con 5 personas llevamos a cabo este juego para otra JAM. <strong class="hl">En este proyecto, además de realizar mi papel como diseñador, también implementé tareas de programador de UI</strong>.</p>
+                        <p data-i18n="project.videolead">En el siguiente video se muestra un gameplay del juego:</p>
+                    </div>
+
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/DU4R5WAYA1o?mute=0&showinfo=0&controls=1&start=0"
+                                title="Gameplay: The Endless Fishing Sheep" loading="lazy" frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen></iframe>
+                    </div>
+
+                    <div class="more">
+                        <div class="box-text" id="more-efs" hidden>
+                            <p data-i18n="p.efs.more">En este desarrollo formé equipo con 2 programadores, 2 artistas y 1 músico que nos apoyó proporcionándonos música.<br /><br /><strong class="hl">Como temática tuvimos Tetris y, además, el equipo quería enfocar el juego en la pesca.</strong> En base a estas especificaciones, propuse al equipo realizar un juego similar al minijuego de obtener tesoros bajo el mar que hay en <a href="https://youtu.be/C2UqUImgTiA?t=1278"><strong class="hl">The Legend of Zelda: Phantom Hourglass</strong></a>.<br /><br />A partir de aquí me fijé en las referencias de ambas temáticas y determiné junto a mi equipo las distintas mecánicas que teníamos que implementar. Gracias a Diego Giménez, que actuó también como productor, establecimos varios hitos a lo largo del juego para su realización y llegar, al menos, a completar los requisitos mínimos. <strong class="hl">El resultado final no fue solo completar esos requisitos mínimos, sino casi todo lo que nos habíamos propuesto.</strong><br /><br /><strong class="hl">Mi aportación al equipo fue bastante amplia:</strong> colaboré de forma cercana con todos los miembros del equipo, ya fuese a nivel de programación con Miguel Ángel Torrijos (que fue el líder de programación) elaborando la interfaz, los menús y el desplazamiento del background durante el juego mientras él se encargaba del resto, o trabajando con el equipo artístico en el lenguaje de colores o con el programador de audio en el feedback sonoro del juego.<br /><br /><strong class="hl">A nivel de diseño</strong> establecí las mecánicas, el flujo del juego, tamaños y proporciones, etc. <strong class="hl">Una de mis aportaciones de diseño más importantes, a mi parecer, fue la introducción de eventos horizontales</strong>: el Tetris es un juego vertical y esto provoca que se desperdicie una gran parte de la pantalla a nivel de zona jugable; al meter enemigos que aparecían por los bordes horizontales, estas zonas pasaban a ser zonas de aviso que informaban al jugador. Además, sirvieron a posteriori para indicar al jugador los controles del juego y daban una jugabilidad horizontal manteniendo las bases del Tetris.</p>
+                        </div>
+                        <button type="button" class="btn read-more-btn" aria-expanded="false" aria-controls="more-efs">Saber más</button>
+                    </div>
+
+                    <div class="btn-container">
+                        <a class="btn-link" href="https://popletox.itch.io/the-endless-fishing-sheep"><b><span data-i18n="project.download">Descargar</span> The Endless Fishing Sheep</b></a>
+                    </div>
+                </article>
+
+                <div class="separator"><hr /></div>
+
+                <!-- Lineage of Deities: Tale of Arges -->
+                <article class="project">
+                    <h4 class="title">Lineage of Deities: Tale of Arges</h4>
+                    <p class="subtitle" data-i18n="p.lod.sub">Desarrollado en Unity | Metroidvania | UAM, asignatura de videojuegos 2021</p>
+                    <div class="box-text">
+                        <p data-i18n="p.lod.intro">Durante 4 meses realicé este proyecto junto a un compañero en una asignatura de mi carrera de grado, siendo <strong class="hl">mi primera interacción con el mundo del desarrollo de videojuegos.</strong><br /><br />Fueron diversos los papeles que tuve, pero principalmente <strong class="hl">fui redactor del GDD, diseñador de niveles, artista y animador.</strong></p>
+                        <p data-i18n="project.videolead">En el siguiente video se muestra un gameplay del juego:</p>
+                    </div>
+
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/n-f56zl1oLU?si=jxlJmOJDSg7H3sll"
+                                title="Gameplay: Lineage of Deities: Tale of Arges" loading="lazy" frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen></iframe>
+                    </div>
+
+                    <div class="more">
+                        <div class="box-text" id="more-lod" hidden>
+                            <p data-i18n="p.lod.more">El juego consistía en superar una mazmorra al estilo de The Legend of Zelda mezclando la jugabilidad de los antiguos Castlevania.<br /><br />La mazmorra se dividía en 3 partes: la primera, obtener el objeto clave de la mazmorra; la segunda, obtener la llave que daba acceso a la zona final; y la última, derrotar al jefe de la mazmorra.<br /><br />Sin embargo, los objetivos que nos pusimos para ser nuestro primer juego fueron muy ambiciosos. Al final tuvimos que realizar severos recortes para sacar adelante una versión alpha del juego.<br /><br />Como diseñador realicé el diseño de la mazmorra de principio a fin, pero su implementación no se pudo llegar a materializar. Como artista realicé diversos sprites como pueden ser los pilares, librerías, telarañas, banderas, candelabros de techo, el corazón y la barra de maná. Como animador me encargué de realizar las animaciones del protagonista, así como las del duende que hay al principio del juego, los ítems coleccionables y la hoguera.</p>
+                        </div>
+                        <button type="button" class="btn read-more-btn" aria-expanded="false" aria-controls="more-lod">Saber más</button>
+                    </div>
+                </article>
             </div>
-            <a class="btn read-more-btn">Saber más</a>
-        </div>
-        <!-- Enlace del juego -->
-        <div class="btn-container">
-            <a class="btn-link" href="https://popletox.itch.io/the-root"><b>Descargar The Root</b></a>
-        </div>
 
-    </section>
+            <div class="separator"><hr /></div>
 
-    <div class="separator"><hr /></div>
-
-    <!-- The Endless Fishing Sheep -->
-    <section class="content_blocks">
-        <h2 class="title">The Endless Fishing Sheep</h2>
-        <h3 class="subtitle"> Desarrollado en Unity 2021.3.18f1 | Arcade, Supervivencia | JAM, Madrid in Game: Octubre 2023 </h3>
-        <div class="box-text">
-            <p>
-                En el transcurso de 48 horas y en colaboración con 5 personas llevamos a cabo este juego para otra JAM.
-                <b style="color: white;">En este proyecto además de realizar mi papel como diseñador también implemente tareas de programador de UI</b>.
-                <br /><br />
-                En el siguiente video se muestra un gameplay del juego:
-            </p>
-        </div>
-
-        <iframe width="560" height="315"
-                src="https://www.youtube.com/embed/DU4R5WAYA1o?mute=0&showinfo=0&controls=1&start=0"
-                title="YouTube video player" frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
-
-        <!-- More info -->
-        <div class="container-extra-info">
-            <div class="box-text" style="display: none;">
-                <p>
-                    <span class="read-more-text">
-                        En este desarrolle forme equipo con 2 programadores, 2 artistas y 1 músico que nos apoyo
-                        proporcionandonos música.
-                        <br /><br />
-                        <b style="color: white;"> Como temática tuvimos tetris, y además de esta el equipo quería enfocar el juego relacionado con la pesca.</b>
-                        En base a estas especificaciones, propuse al equipo realizar un juego similar al minijuego
-                        de obtener tesoros bajo el mar que hay en
-                        <a href="https://youtu.be/C2UqUImgTiA?t=1278"><b style="color: white;">The Legend of Zelda: Phantom Hourglass</b></a>.
-                        <br /><br />
-                        A partir de aquí me fije en las referencias de ambas temáticas y determine junto a mi equipo
-                        las distintas mecánicas que teníamos que implementar. Gracias a Diego Giménez que actuó
-                        también como productor, establecimos varios hitos a los largo del juego para su realización
-                        y llegar, al menos, a completar los requisitos mínimos en su realización.
-                        <b style="color: white;">El resultado final no fue solo completar con esos riquisitos mínimos, sino con casi todo lo que nos habíamos propuesto.</b>
-                        <br /><br />
-                        <b style="color: white;">Mi aportación al equipo fue bastante amplía:</b> colaboré de forma cercana con
-                        todos los miembros del equipo, ya fuese a nivel de programación con Miguel Ángel Torrijos
-                        (que fue el líder de programación) elaborando la interfaz, menús y el desplazamiento del
-                        background durante el juego mientras el se encargaba del resto. Y también trabajando con
-                        el equipo artístico con el lenguaje de colores o con el programador de audio para el feedback
-                        sonoro del juego.
-                        <br /><br />
-                        <b style="color: white;">A nivel de diseño</b> establecí las mecánicas, flujo del juego, tamaños y proporciones, etc.
-                        <b style="color: white;">Una de mis aportaciones de diseño más importantes que considero fue la introducción de eventos horizontales</b>,
-                        esto se debe a que el tetris es un juego vertical y esto provoca que se desperdicie una gran
-                        parte de la pantalla a nivel de zona jugable, al meter enemigos que aparecian por los bordes
-                        horizontales pasaban a ser zonas de aviso que informaban al jugador. Además estas zonas
-                        sirvieron a posteiori para indicar al jugador los controles del juego y daban una jugabilidad
-                        horizontal manteniendo las bases del tetris.
-
-                    </span>
-                </p>
+            <!-- Software -->
+            <div class="subsection" id="software">
+                <h3 class="subsection-title"><i class="fas fa-code" aria-hidden="true"></i> <span data-i18n="proj.software">Software</span></h3>
+                <div class="box-text">
+                    <p data-i18n="proj.software.soon">Próximamente: aquí aparecerán mis proyectos de software.</p>
+                </div>
             </div>
-            <a class="btn read-more-btn">Saber más</a>
-        </div>
-        <!-- Enlace del juego -->
-        <div class="btn-container">
-            <a class="btn-link" href="https://popletox.itch.io/the-endless-fishing-sheep"><b>Descargar The Endless Fishing Sheep</b></a>
-        </div>
+        </section>
+    </main>
 
-    </section>
-
-    <div class="separator"> <hr /> </div>
-
-    <!-- Lineage of Deities: Tale of Arges -->
-    <section class="content_blocks">
-        <h2 class="title">Lineage of Deities: Tale of Arges</h2>
-        <h3 class="subtitle"> Desarrollado en Unity | Metroidvania | UAM, asignatura de videojuegos 2021 </h3>
-        <div class="box-text">
-            <p>
-                Durante 4 meses realice este proyecto junto a un compañero en una asignatura de mi carrera de grado,
-                siendo <b style="color: white;">mi primera interacción en el mundo de desarrollo de videojuegos.</b>
-                <br /><br />
-                Fueron diversos los papeles que tuve, pero principalmente <b style="color: white;">fuí redactor del
-                GDD, diseñador de niveles, artista y animador.</b>
-                <br /><br />
-                En el siguiente video se muestra un gameplay del juego:
-            </p>
-        </div>
-
-        <iframe width="560" height="315"
-                src="https://www.youtube.com/embed/n-f56zl1oLU?si=jxlJmOJDSg7H3sll"
-                title="YouTube video player" frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen></iframe>
-
-        <!-- More info -->
-        <div class="container-extra-info">
-            <div class="box-text" style="display: none;">
-                <p>
-                    <span class="read-more-text">
-                        El juego consistía en superar una mazmorra al estilo de The Legend of Zelda mezclando la
-                        jugabilidad de los antiguos Castlevania.
-                        <br /><br />
-                        La mazmorra se dividía en 3 partes: la primera parte obtener el objeto clave de la mazmorra,
-                        la segunda obtener la llave que daba acceso a la zona final y la última parte era derrotar
-                        al jefe de la mazmorra.
-                        <br /><br />
-                        Sin embargo, los objetivos que nos pusimos para ser nuestro primer juego fueron muy
-                        ambiciosos. Al final tuvimos que realizar severos recortes para sacar adelante una versión
-                        alpha del juego.
-                        <br /><br />
-                        Como diseñador realice el diseño de la mazmorra de principio a fin, pero su implementación
-                        no se pudo llegar a materializar. Como artista realice diversos sprites como pueden ser los
-                        pilares, librerías, telarañas, banderas, candelabros de techo, el corazón y la barra de mana.
-                        Como animador me encargue de realizar las animaciones del protagonista, así como del duende
-                        que hay al principio del juego como de los items coleccionables y la hoguera.
-                    </span>
-                </p>
+    <!-- Ventana de contacto -->
+    <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+        <div class="dialog-body">
+            <div class="dialog-head">
+                <h2 id="contact-title" data-i18n="contact.title">Contacto</h2>
+                <button type="button" class="dialog-close" id="contact-close" aria-label="Cerrar" data-i18n-attr="aria-label:contact.close">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
             </div>
-            <a class="btn read-more-btn">Saber más</a>
+            <ul class="contact-list">
+                <li>
+                    <i class="fas fa-envelope" aria-hidden="true"></i>
+                    <div>
+                        <span class="contact-label" data-i18n="contact.email">Correo electrónico</span>
+                        <!-- TODO: sustituir por el correo real -->
+                        <a href="mailto:lff.mailwork@gmail.com">lff.mailwork@gmail.com</a>
+                    </div>
+                </li>
+                <li>
+                    <i class="fab fa-linkedin" aria-hidden="true"></i>
+                    <div>
+                        <span class="contact-label">LinkedIn</span>
+                        <!-- TODO: sustituir por la URL real del perfil -->
+                        <a href="https://www.linkedin.com/in/luisfernandezfreire/" target="_blank" rel="noopener noreferrer">linkedin.com/in/luisfernandezfreire</a>
+                    </div>
+                </li>
+            </ul>
         </div>
-
-    </section>
+    </dialog>
 
     <!-- EndPage -->
     <div class="endpage"></div>
 
+    <script src="translations.js"></script>
+    <script src="timeline-data.js"></script>
     <script src="index.js"></script>
-
 </body>
 </html>
