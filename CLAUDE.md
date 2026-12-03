@@ -1,0 +1,140 @@
+# CLAUDE.md
+
+Guía del proyecto para Claude (y para cualquier persona que se incorpore). **Mantener este fichero actualizado** cada vez que cambie la estructura, el flujo de trabajo o se tome una decisión relevante.
+
+## Qué es
+
+Portfolio personal de **Luis Fernández Freire (Game Designer)**, publicado con GitHub Pages en https://lff-gd.github.io.
+Muestra los proyectos de videojuegos en los que ha participado (rol, equipo, motor, vídeo de gameplay y enlace de descarga).
+
+- Repositorio: `github.com/lff-gd/lff-gd.github.io`
+- Idioma del contenido: **español**.
+- Sitio **estático**: HTML + CSS + JavaScript sin frameworks, sin build y sin dependencias de npm.
+
+## Estructura
+
+| Fichero | Uso |
+|---|---|
+| `index.html` | Página única con tres zonas: **Experiencia laboral** (cronograma por franjas de 4 años), **Proyectos** (subsecciones *Videojuegos* y *Software*) y la ventana de **Contacto** (`<dialog>`). El menú **Ajustes** está en la cabecera: idioma (banderas circulares España/EE. UU.) y un pulsador luna/sol para el modo oscuro/claro (la animación la hace el CSS según `data-theme`; sin textos). Es la fuente de verdad del texto en español. |
+| `timeline-data.js` | Datos del cronograma de experiencia (puestos, formación y proyectos con fechas), con textos en ES y EN. |
+| `img/` | Imágenes de la web: logos de las tarjetas del cronograma (`hi-iberia.jpg`, `telefonica.jpg`, `uam.jpg`, `ucm.jpg`, `smoki-tanuki.jpg`), banderas del selector de idioma (`flag-es.svg`, `flag-us.svg`) y `placeholder.svg` (imagen provisional si un elemento no tiene `image`). |
+| `contenido/contenido.xlsx` | Documento de trabajo del usuario (en `.gitignore`, **no se publica**). Ver "Flujo de contenido". |
+| `translations.js` | Textos en **inglés** (`window.TRANSLATIONS.en`). Cada clave coincide con un `data-i18n="clave"` del HTML. Si falta una clave se muestra el español. |
+| `style.css` | Estilos. Toda la paleta y la fuente están en variables CSS al principio (`:root` = oscuro, `:root[data-theme="light"]` = claro). |
+| `index.js` | Lógica: idioma, modo oscuro (ambos se guardan en `localStorage`), menú de ajustes, menú móvil, ventana de contacto, generación del cronograma y botones "Saber más". |
+| `CSS/style.css`, `JavaScript/index.js` | Copias antiguas **que no se usan**. Pendiente de eliminar. |
+| `CHANGELOG.md` | Historial de versiones. |
+| `serve.ps1` | Servidor local de staging (PowerShell, sin dependencias). |
+| `.claude/launch.json` | Configuración `staging` para que Claude arranque el servidor y lo abra en su navegador. |
+
+### Añadir un proyecto nuevo
+Copiar un bloque `<article class="project">` de `index.html` (con su `<div class="separator">`) dentro de `#videojuegos` y cambiar título, subtítulo (`Motor | Género | Contexto`), textos, `src` del iframe de YouTube y enlace de descarga. Los proyectos van del más reciente o relevante al más antiguo. Hay que dar un `id` nuevo al bloque "Saber más" (`more-xxx`) y a su botón (`aria-controls`), y **añadir la traducción al inglés** en `translations.js` con las mismas claves `data-i18n` (`p.xxx.sub`, `p.xxx.intro`, `p.xxx.more`).
+
+### Cronograma de experiencia
+Es una línea de tiempo **horizontal** que se dibuja entera en `index.js` a partir de `timeline-data.js` (el HTML solo tiene el contenedor `.timeline`).
+- **Línea blanca** dividida en años; línea discontinua de "Hoy".
+- **Puestos** (`type: 'job'`) = círculos + barra **verde** sobre la línea (verde oscuro si ya terminó). **Proyectos** (`'project'`) = rombos (menta). **Formación** (`'study'`) = círculos + barra lima.
+- **En curso** (`to: 'present'`) = **azul con brillo** (efecto pulsante; se desactiva con `prefers-reduced-motion`).
+- **Tarjetas**: barras y nodos (círculos/rombos) son `<button>`. Al pulsar uno, el panel `#tl-detail` (encima de la línea y **debajo del recuadro del año**) crece con una animación, **el cronograma baja** y se muestra la tarjeta con **imagen + datos** (título, organización, fechas, descripción, palabras clave) y una flecha hacia el elemento. Solo hay una abierta; se cierra con la ×, Escape, otro clic fuera o pulsando de nuevo el elemento. La imagen es el campo `image` de cada elemento de `timeline-data.js` (si falta, se usa `img/placeholder.svg`) y se muestra en un **marco hexagonal**: se ve entera y lo que sobra del hexágono se rellena con `imageBg` (color de fondo del logo); `imageFit: 'cover'` hace que llene todo el hexágono (fotos sin fondo liso, p. ej. Telefónica).
+- **Franjas de 4 años** (`WIN` en `index.js`): se ve una franja de 4 años (el año enfocado es el 2.º). Los botones `#tl-prev`/`#tl-next` la mueven **de 2 en 2 años** (`STEP`); el último año visible es, como mucho, el siguiente al actual. Al llegar a ese final, el botón derecho pasa a ser un **ojo** (vista completa); en la vista completa los dos botones desaparecen y se vuelve con el botón inferior `#tl-full`.
+- **Recuadro del año** (`#tl-yearbox`, fila 1 del `.tl-stage`, encima de la tarjeta): año enfocado (el que está bajo el ratón o, si no, el 2.º de la franja; en la vista completa, el actual) y, a su derecha, cuántos proyectos hay en ese año. El ratón además ilumina el año (`.tl-focus`).
+- En los extremos hay iconos (rombo = proyectos, círculo = puestos o estudios) con el nº de elementos fuera de la franja; pulsarlos salta hasta el más cercano.
+- **Desde 2020**: `start` de `timeline-data.js` es el primer año que se dibuja; lo anterior no se muestra y las barras que empiezan antes (Grado, 2016) salen cortadas por la izquierda.
+- **Unido / desglosado** (botón `#tl-split` bajo el cronograma): por defecto puestos, formación y proyectos van **sobre la línea**; si un periodo empieza mientras otro sigue activo se dibuja más fino encima (`--depth`). Desglosado, puestos (carriles 1…) y formación (más arriba) salen de la línea, cada grupo en sus carriles; los proyectos se quedan en la línea. Se tolera ~1 mes de solape (puesto que acaba el mismo mes que empieza otro). `--line-y` está registrada con `@property` para que el cambio se anime.
+- La marca de "hoy" es blanca (`--tl-today`). La leyenda pone "En curso" en su propia línea, encima.
+- Las posiciones se expresan con `calc()` relativo al ancho, así que al cambiar de franja todo se desliza (transición CSS). Panel con degradado (`--tl-panel`) y tamaños grandes controlados por `--node`, `--bar`, `--nav`, `--yr` en `.timeline`.
+- En pantallas estrechas el panel ocupa todo el ancho, la tarjeta pasa a una columna (imagen arriba) y las etiquetas de año se espacian solas (no hay scroll horizontal).
+- Campos de cada elemento y significado: ver la cabecera de `timeline-data.js`. Los textos llevan `{ es, en }`. `example: true` marca filas de ejemplo (borde discontinuo + etiqueta); **quitarlo al poner datos reales**.
+
+### Flujo de contenido: Excel → web
+El contenido se escribe en **`contenido/contenido.xlsx`** (hojas: Instrucciones, Experiencia, Proyectos, Contacto). Esa carpeta está en `.gitignore` a propósito: GitHub Pages publica todo lo que haya en el repo, y el Excel lleva borradores y datos personales. Cuando el usuario avise de que lo ha rellenado: leerlo (skill xlsx / openpyxl), redactar desde las palabras clave lo que falte (ES y EN), **enseñarle los textos antes de publicar** y volcarlos a `timeline-data.js` (Experiencia), a `index.html` + `translations.js` (Proyectos) y al `<dialog>` de contacto (Contacto). Tipos del Excel → código: `puesto` = `job`, `proyecto` = `project`, `formación` = `study`. Regenerar la plantilla (si hiciera falta) requiere `openpyxl` (`pip install openpyxl`).
+
+## Ramas y entornos
+
+| Rama | Entorno | Descripción |
+|---|---|---|
+| `main` | **prod** | La rama que publica GitHub Pages. Es lo que ve todo el mundo. **No se desarrolla directamente aquí.** |
+| `staging` | **staging** | Rama de desarrollo. Todo cambio se hace y se prueba aquí primero. |
+
+GitHub Pages solo publica una rama, así que **staging no tiene URL pública: se ve en local** en http://localhost:8000.
+
+Arrancar el servidor de staging (desde la raíz del repo, con la rama `staging` activa):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File serve.ps1
+```
+
+- Puerto por defecto 8000; otro puerto: `-Port 8080`. Se para con Ctrl+C.
+- Envía `Cache-Control: no-store`, así que basta con recargar (F5) para ver los cambios.
+- Se ha elegido PowerShell porque en el equipo actual no hay Python ni Node. Si hay Python, `python -m http.server 8000` sirve igual.
+- Claude lo arranca con la configuración `staging` de `.claude/launch.json` (preview_start) y lo revisa en su navegador integrado, también a ancho móvil.
+
+### Flujo de trabajo
+1. Trabajar en `staging` (`git switch staging`). Commits pequeños y descriptivos.
+2. Probar en local en **escritorio y móvil** (ancho ~375px) antes de dar algo por bueno.
+3. Anotar los cambios en `CHANGELOG.md`, en la sección `[Unreleased]`.
+4. Cuando staging esté listo para publicarse, se hace una **release**:
+   - Mover `[Unreleased]` a una versión nueva con fecha en `CHANGELOG.md` y hacer commit en staging.
+   - `git switch main && git merge --no-ff staging -m "Release vX.Y.Z"`
+   - `git tag -a vX.Y.Z -m "vX.Y.Z"`
+   - `git push origin main staging --tags`
+   - Comprobar https://lff-gd.github.io (Pages tarda 1-2 minutos en actualizarse).
+5. Después de una release, `main` y `staging` deben apuntar al mismo commit.
+
+**Nunca** hacer push a `main` sin que el usuario lo haya pedido explícitamente: es producción.
+
+## Versionado
+
+Se usa [SemVer](https://semver.org/lang/es/) con tags `vX.Y.Z` sobre `main`:
+- **MAJOR**: rediseño completo o cambio de estructura del sitio.
+- **MINOR**: nuevas secciones, proyectos o funcionalidades.
+- **PATCH**: correcciones (erratas, bugs, ajustes de estilo).
+
+Versión actual en prod: **v0.2.0**.
+
+## Convenciones
+
+- Ficheros en **UTF-8**.
+- Todo texto nuevo visible lleva `data-i18n="clave"` en el HTML (español) y su traducción en `translations.js` (inglés). Los textos del JS que no están en el HTML se declaran en el objeto `ES` de `index.js`.
+- Colores: no escribir hex sueltos en el CSS; usar las variables de `:root` (`--primary`, `--secondary`, `--tertiary`, `--text`, `--title`, `--surface`...) para que funcionen el modo oscuro y el claro.
+- Paleta (modo oscuro): fondo `#0f0f0f`, cajas `#000000`, texto `#00ccff`, títulos `#00ddff`, **principal `#006688`** (azul petróleo, tono ≈195°), **secundario `#2ee6a6`** (menta: línea de "hoy", hitos, etiquetas) y **terciario `#c8f25d`** (lima: apoyo/categorías). Decisión del usuario (dic 2026). En modo claro se usan versiones oscurecidas (`#087a50` y `#557300`) por contraste.
+- Tipografía (decisión del usuario, dic 2026): **titulares en Chakra Petch** (`--font-heading`, cargada desde Google Fonts en el `<head>`) y **texto en Tahoma** (`--font-body`, con Verdana/Geneva/sans-serif de reserva: Tahoma solo existe en Windows).
+- Modo oscuro por defecto; idioma por defecto español. Ambas preferencias se recuerdan en `localStorage`.
+- Revisar la ortografía de los textos: el público son reclutadores y estudios.
+- Mensajes de commit en español, en imperativo y descriptivos.
+
+## Pendientes conocidos (revisión inicial, dic 2026)
+
+**Antes de publicar en prod (bloqueantes):**
+- [x] Cronograma: puestos y formación reales volcados (Talentum/Telefónica, Hi-Iberia, Grado UAM, Máster UCM). Falta fecha de Gloom Reaper y revisar palabras clave.
+- [x] Imágenes de las tarjetas: logos de Hi-Iberia, Telefónica, UAM y UCM puestos. Falta `img/smoki-tanuki.jpg` en su tarjeta (parece de Gloom Reaper, que aún no tiene fechas) y las imágenes de los proyectos.
+- [x] Contacto: correo y LinkedIn reales en el `<dialog>`.
+- [ ] Software: añadir proyectos o decidir si se oculta la subsección hasta tenerlos.
+
+Diseño:
+- [x] Paleta secundaria/terciaria elegida: menta + lima.
+- [x] Tipografía elegida: Chakra Petch (titulares) + Tahoma (texto).
+- [ ] **Alojar Chakra Petch en el repo** (woff2 + `@font-face`) en vez de cargarla desde Google Fonts: evita enviar la IP de los visitantes a Google (RGPD). Requiere descargar los ficheros de la fuente.
+- [ ] Revisar el tema claro (contrastes y gusto): se definió provisionalmente.
+- [ ] Texto del cuerpo: hoy sigue en cian `#00ccff` (heredado). Valorar blanco, como se comentó.
+
+Técnicos:
+- [x] Convertir `index.js` a UTF-8 (se reescribió entero).
+- [x] Quitar los `window.alert` de error de `index.js` y no depender de `childNodes[1]`.
+- [ ] Eliminar `CSS/` y `JavaScript/` (duplicados sin usar).
+- [x] Quitar los Font Awesome que no se usaban (queda solo la 5.15.1 de iconos).
+- [x] `lang` dinámico y `meta description`. [ ] Open Graph y favicon.
+- [x] Cambiar los `style="color: white;"` en línea por la clase `.hl`.
+
+UX:
+- [x] Diseño responsive: cabecera con menú móvil, iframes 16:9, paddings fluidos.
+- [ ] Portada (hero) con nombre, rol, frase de presentación y enlaces a CV, LinkedIn y email.
+- [x] Navegación: Experiencia laboral · Proyectos · Contacto · Ajustes. (Falta "Sobre mí", si se quiere.)
+- [x] "Saber más" como `<button>` accesible (`aria-expanded`).
+- [ ] Valorar una rejilla de tarjetas de proyecto.
+
+Contenido (enfoque de selección/RRHH):
+- [ ] Resumen visible por proyecto: Rol · Equipo · Duración · Motor · Logro clave.
+- [ ] Sacar los logros que ahora están escondidos en "Saber más" (líder de Diseño, equipo de 35, premio GGJ 2023, publicado en Steam).
+- [ ] Sección de habilidades con palabras clave (Level Design, Combat/Enemy Design, Balancing, GDD, Playtesting, QA, UE4, Unity, C#, Blueprints).
+- [x] Corregir erratas y tildes de los textos de los proyectos (hecho al pasarlos a ES/EN; ver CHANGELOG). Releer con calma antes de publicar.
