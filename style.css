@@ -35,13 +35,22 @@
 
     /* Cronograma */
     --tl-line: #ffffff;
-    --job-past: #12936a;                       /* verde oscuro: puestos pasados */
-    --current: #00ccff;                        /* azul: en curso */
+    /* Colores del cronograma: trabajo = azul (vivo y con brillo si es el actual, apagado si ya terminó);
+       formación = verde. Los proyectos toman el color de su ámbito (laboral o formación). */
+    --job-past: #4f74b3;                       /* azul apagado (tirando a azul real, lejos del verde): trabajos anteriores */
+    --study: #2fbf5f;                          /* verde vivo: formación */
+    --current: #00ccff;                        /* azul: trabajo actual */
     --current-glow: rgba(0, 204, 255, 0.85);
     --current-glow-soft: rgba(0, 204, 255, 0.35);
-    --tl-panel: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0, 150, 200, 0.42) 0%, rgba(0, 102, 136, 0) 70%),
-                linear-gradient(180deg, #0d2c3d 0%, #0a1923 48%, #070b10 100%);   /* degradado azul petróleo, como el timeline de Marvel */
-    --tl-ring: #0a1923;                        /* aro de los nodos (color del panel junto a la línea) */
+    /* Panel del cronograma: degradado azul petróleo, como el timeline de Marvel (colores sueltos para que el cambio de tema se anime) */
+    --tlp-glow: rgba(0, 150, 200, 0.42);
+    --tlp-glow-0: rgba(0, 102, 136, 0);
+    --tlp-1: #0d2c3d;
+    --tlp-2: #0a1923;
+    --tlp-3: #070b10;
+    --tl-panel: radial-gradient(ellipse 80% 55% at 50% 0%, var(--tlp-glow) 0%, var(--tlp-glow-0) 70%),
+                linear-gradient(180deg, var(--tlp-1) 0%, var(--tlp-2) 48%, var(--tlp-3) 100%);
+    --tl-ring: #0a1923;                       /* aro de los nodos (color del panel junto a la línea) */
     --tl-focus: rgba(0, 204, 255, 0.13);       /* año iluminado por el ratón */
     --tl-hover-glow: rgba(255, 255, 255, 0.75);
     --tl-today: #ffffff;                       /* marca de "hoy" */
@@ -74,12 +83,16 @@
     --shadow: rgba(0, 40, 55, 0.35);
 
     --tl-line: #3d5c68;
-    --job-past: #0a7a55;
+    --job-past: #4766a6;
+    --study: #1e8a44;
     --current: #0088b3;
     --current-glow: rgba(0, 136, 179, 0.7);
     --current-glow-soft: rgba(0, 136, 179, 0.28);
-    --tl-panel: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0, 136, 179, 0.22) 0%, rgba(0, 136, 179, 0) 70%),
-                linear-gradient(180deg, #d3ecf4 0%, #e4f2f6 50%, #f2f7f8 100%);
+    --tlp-glow: rgba(0, 136, 179, 0.22);
+    --tlp-glow-0: rgba(0, 136, 179, 0);
+    --tlp-1: #d3ecf4;
+    --tlp-2: #e4f2f6;
+    --tlp-3: #f2f7f8;
     --tl-ring: #e4f2f6;
     --tl-focus: rgba(0, 102, 136, 0.13);
     --tl-hover-glow: rgba(0, 102, 136, 0.55);
@@ -89,6 +102,53 @@
     --sun: #d98300;
     --glow-ring: #006688;
     --glow: rgba(0, 102, 136, 0.45);
+}
+
+/* Cambio de tema suave (~1 s): los colores que cambian entre modo oscuro y claro se registran como <color>
+   para que el navegador pueda interpolarlos. Se animan en :root y todo lo que los usa (fondos, textos,
+   bordes, sombras, degradados) cambia de tono a la vez. Al añadir un color nuevo que cambie con el tema,
+   registrarlo aquí y añadirlo a la lista de transition. */
+@property --secondary       { syntax: '<color>'; inherits: true; initial-value: #2ee6a6; }
+@property --on-secondary    { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --tertiary        { syntax: '<color>'; inherits: true; initial-value: #c8f25d; }
+@property --bg              { syntax: '<color>'; inherits: true; initial-value: #0f0f0f; }
+@property --surface         { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --text            { syntax: '<color>'; inherits: true; initial-value: #00ccff; }
+@property --text-strong     { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --title           { syntax: '<color>'; inherits: true; initial-value: #00ddff; }
+@property --accent          { syntax: '<color>'; inherits: true; initial-value: #00ccff; }
+@property --border          { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --grid            { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --btn-border      { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --btn-hover-bg    { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --btn-hover-text  { syntax: '<color>'; inherits: true; initial-value: #006688; }
+@property --hatch           { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --shadow          { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tl-line         { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --job-past        { syntax: '<color>'; inherits: true; initial-value: #4f74b3; }
+@property --study           { syntax: '<color>'; inherits: true; initial-value: #2fbf5f; }
+@property --current         { syntax: '<color>'; inherits: true; initial-value: #00ccff; }
+@property --current-glow    { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --current-glow-soft { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tlp-glow        { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tlp-glow-0      { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tlp-1           { syntax: '<color>'; inherits: true; initial-value: #0d2c3d; }
+@property --tlp-2           { syntax: '<color>'; inherits: true; initial-value: #0a1923; }
+@property --tlp-3           { syntax: '<color>'; inherits: true; initial-value: #070b10; }
+@property --tl-ring         { syntax: '<color>'; inherits: true; initial-value: #0a1923; }
+@property --tl-focus        { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tl-hover-glow   { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tl-today        { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --tl-today-on     { syntax: '<color>'; inherits: true; initial-value: #000000; }
+@property --sun             { syntax: '<color>'; inherits: true; initial-value: #ffc83d; }
+
+:root {
+    transition-property: --secondary, --on-secondary, --tertiary, --bg, --surface, --text, --text-strong, --title,
+        --accent, --border, --grid, --btn-border, --btn-hover-bg, --btn-hover-text, --hatch, --shadow, --tl-line,
+        --job-past, --study, --current, --current-glow, --current-glow-soft, --tlp-glow, --tlp-glow-0, --tlp-1, --tlp-2,
+        --tlp-3, --tl-ring, --tl-focus, --tl-hover-glow, --tl-today, --tl-today-on, --sun;
+    transition-duration: 1s;
+    transition-timing-function: ease-in-out;
 }
 
 /*******************************************************
@@ -199,8 +259,7 @@ hr {
 }
 
 .navbar > a:hover,
-.nav-link:hover,
-.settings-btn[aria-expanded="true"] {
+.nav-link:hover {
     background: var(--btn-hover-bg);
     color: var(--btn-hover-text);
 }
@@ -220,42 +279,27 @@ a:focus-visible, button:focus-visible {
     outline-offset: -3px;
 }
 
-/* ----- Ajustes (desplegable) ----- */
-.settings { position: relative; height: 100%; }
-
-.settings-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    width: 290px;
-    padding: 8px 16px;
-    border: 2px solid var(--border);
-    border-top: 0;
-    border-radius: 0 0 8px 8px;
-    background: var(--surface);
-    box-shadow: 0 10px 24px var(--shadow);
-}
-
-.setting-row {
+/* ----- Ajustes en el menú: engranaje (decorativo) + idioma + modo oscuro -----
+   Van sobre el color principal en los dos temas, así que el aro iluminado es siempre blanco. */
+.nav-tools {
+    --glow-ring: #ffffff;
+    --glow: rgba(255, 255, 255, 0.55);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
-    color: var(--text-strong);
-    font-size: 16px;
+    gap: 14px;
+    padding: 0 12px 0 10px;
 }
+.nav-tools::before {                                    /* línea vertical que separa los enlaces de los ajustes */
+    content: '';
+    width: 2px;
+    height: 34px;
+    margin-right: 8px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.45);
+}
+.nav-tools-icon { font-size: 32px; color: var(--on-primary); opacity: .9; }
 
-.setting-row + .setting-row { border-top: 1px solid var(--grid); }
-
-.setting-label { display: flex; align-items: center; gap: 10px; }
-.setting-label i { width: 18px; text-align: center; color: var(--accent); }
-.setting-label span { color: var(--text-strong); }
-
-.setting-row-end { justify-content: flex-end; }
-
-/* Selector de idioma: banderas circulares. La activa lleva el color principal; el ratón la rodea de blanco iluminado */
-.flags { display: flex; gap: 10px; }
+/* Banderas circulares; el ratón las rodea de blanco iluminado */
 .flag, .theme-btn {
     position: relative;
     flex: none;
@@ -264,18 +308,81 @@ a:focus-visible, button:focus-visible {
     border: 3px solid transparent;
     border-radius: 50%;
     overflow: hidden;
-    cursor: pointer;
-    transition: box-shadow .2s, border-color .2s, opacity .2s, transform .2s;
+    transition: box-shadow .2s, border-color .2s, transform .2s;
 }
+.flag { display: block; background: var(--grid); }
 .flag img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.flag { background: var(--grid); opacity: .6; }
-.flag[aria-pressed="true"] { border-color: var(--primary); opacity: 1; }
-.flag:hover, .theme-btn:hover { box-shadow: 0 0 0 2px var(--glow-ring), 0 0 16px 4px var(--glow); opacity: 1; }
-.flag:hover { transform: scale(1.06); }
+
+/* Botón de idioma: bandera del idioma actual + flecha. Al pulsarlo se despliega la lista con los demás idiomas */
+.lang { position: relative; }
+.lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: none;
+    color: var(--on-primary);
+    cursor: pointer;
+}
+.lang-btn .flag { border-color: rgba(255, 255, 255, 0.85); }
+.lang-btn:hover .flag, .lang-btn[aria-expanded="true"] .flag, .theme-btn:hover {
+    box-shadow: 0 0 0 2px var(--glow-ring), 0 0 16px 4px var(--glow);
+}
+.lang-btn:hover .flag { transform: scale(1.06); }
+
+/* Despliegue: una columna de banderas que sale de debajo de la bandera actual, de arriba abajo
+   como una persiana; las banderas bajan con un pequeño retraso */
+.lang-menu {
+    --w: 56px;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: var(--w);
+    margin-left: calc(var(--w) / -2);
+    padding: 6px 0;
+    list-style: none;
+    border: 2px solid var(--border);
+    border-radius: calc(var(--w) / 2);
+    background: var(--surface);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    -webkit-clip-path: inset(0 0 100% 0 round calc(var(--w) / 2));
+            clip-path: inset(0 0 100% 0 round calc(var(--w) / 2));
+    transition: clip-path .38s cubic-bezier(.2, .8, .2, 1), -webkit-clip-path .38s cubic-bezier(.2, .8, .2, 1),
+                transform .38s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, visibility 0s linear .38s;
+}
+.lang.is-open .lang-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    -webkit-clip-path: inset(0 0 0 0 round calc(var(--w) / 2));
+            clip-path: inset(0 0 0 0 round calc(var(--w) / 2));
+    transition: clip-path .38s cubic-bezier(.2, .8, .2, 1), -webkit-clip-path .38s cubic-bezier(.2, .8, .2, 1),
+                transform .38s cubic-bezier(.2, .8, .2, 1), opacity .2s ease, visibility 0s;
+}
+.lang-opt {
+    display: block;
+    padding: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity .25s ease, transform .3s ease;
+}
+.lang.is-open .lang-opt { opacity: 1; transform: none; transition-delay: .12s; }
+.lang-opt .flag { border-color: transparent; }
+.lang-opt:hover .flag { box-shadow: 0 0 0 2px var(--text-strong), 0 0 14px 3px var(--glow); transform: scale(1.06); }
 
 /* Pulsador de modo: luna = oscuro, sol = claro. Al cambiar, el icono que sale baja y se desvanece
    y el otro sube hasta ocupar su sitio (se anima solo al cambiar data-theme). */
-.theme-btn { border-color: var(--primary); background: var(--surface); }
+.theme-btn { border-color: rgba(255, 255, 255, 0.85); background: var(--surface); cursor: pointer; }
 .theme-btn i {
     position: absolute;
     inset: 0;
@@ -418,7 +525,7 @@ a:focus-visible, button:focus-visible {
 .timeline {
     --node: 34px;          /* tamaño de círculos y rombos */
     --bar: 16px;           /* grosor de las barras de periodo */
-    --nav: 52px;           /* botones laterales */
+    --nav: 64px;           /* botón circular de navegación (derecha) */
     --yr: 20px;            /* etiquetas de año */
     position: relative;
     width: 100%;
@@ -429,21 +536,19 @@ a:focus-visible, button:focus-visible {
     box-shadow: 0 10px 40px var(--shadow);
 }
 
-/* Escenario: fila 1 = año enfocado, fila 2 = tarjeta (debajo del año), fila 3 = [anterior] cronograma [siguiente].
-   Los botones van en la fila del cronograma, así que bajan con él cuando se abre la tarjeta. */
+/* Escenario: fila 1 = año enfocado, fila 2 = tarjeta (debajo del año), fila 3 = cronograma + botón circular (derecha).
+   El botón va en la fila del cronograma, así que baja con él cuando se abre la tarjeta. */
 @property --line-y { syntax: '<length>'; inherits: true; initial-value: 160px; }     /* registrada para que al desglosar la línea se desplace con animación */
 .tl-stage {
     --line-y: 160px;
     transition: --line-y .45s cubic-bezier(.4, 0, .2, 1);
     display: grid;
-    grid-template-columns: var(--nav) minmax(0, 1fr) var(--nav);
-    column-gap: 10px;
+    grid-template-columns: minmax(0, 1fr) var(--nav);
+    column-gap: 12px;
     align-items: start;
 }
 
-.tl-scroll { grid-column: 2; grid-row: 3; min-width: 0; overflow: hidden; }
-.tl-prev { grid-column: 1; grid-row: 3; }
-.tl-next { grid-column: 3; grid-row: 3; }
+.tl-scroll { grid-column: 1; grid-row: 3; min-width: 0; overflow: hidden; }
 
 .tl-canvas {
     --padx: 48px;          /* margen de los extremos, donde van los iconos de límite */
@@ -452,36 +557,83 @@ a:focus-visible, button:focus-visible {
     transition: height .45s cubic-bezier(.4, 0, .2, 1);
 }
 
-/* En la vista completa no hay nada que desplazar: los botones desaparecen */
-.tl-stage.is-full .tl-nav { visibility: hidden; }
+/* Vista completa: no hay nada que desplazar, así que el botón desaparece y la línea ocupa todo el ancho */
 
+/* Botón circular único dividido en dos mitades: izquierda = retroceder, derecha = avanzar.
+   En un extremo la mitad que no sirve se pliega y la otra ocupa todo el círculo. */
 .tl-nav {
+    grid-column: 2;
+    grid-row: 3;
+    position: relative;
     display: flex;
-    align-items: center;
-    justify-content: center;
     width: var(--nav);
     height: var(--nav);
     margin-top: calc(var(--line-y) - var(--nav) / 2);      /* a la altura de la línea del tiempo */
     border: 2px solid var(--border);
     border-radius: 50%;
+    overflow: hidden;
     background: var(--surface);
-    color: var(--text-strong);
-    font-size: 20px;
-    cursor: pointer;
-    transition: background .15s, color .15s, opacity .15s;
+    box-shadow: 0 4px 14px var(--shadow);
 }
-.tl-nav:hover:not(:disabled) { background: var(--btn-hover-bg); color: var(--btn-hover-text); }
-.tl-nav:disabled { opacity: .3; cursor: default; }
-.tl-nav.is-eye { border-color: var(--secondary); color: var(--secondary); }     /* final: ojo = ver todo */
+.tl-nav::after {                                            /* divisoria entre las dos mitades */
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 18%;
+    bottom: 18%;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--border);
+    opacity: .55;
+    pointer-events: none;
+    transition: opacity .3s ease;
+}
+.tl-nav.is-single::after { opacity: 0; }
+.tl-nav-half {
+    flex: 1 1 50%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: none;
+    color: var(--text-strong);
+    font-size: calc(var(--nav) * .3);
+    cursor: pointer;
+    transition: flex-basis .35s cubic-bezier(.4, 0, .2, 1), flex-grow .35s cubic-bezier(.4, 0, .2, 1),
+                opacity .25s ease, background .15s, color .15s;
+}
+.tl-nav-half.is-prev { padding-right: calc(var(--nav) * .03); }      /* flechas algo separadas de la divisoria */
+.tl-nav-half.is-next { padding-left: calc(var(--nav) * .03); }
+.tl-nav.is-single .tl-nav-half { padding: 0; }
+.tl-nav-half:hover { background: var(--btn-hover-bg); color: var(--btn-hover-text); }
+.tl-nav-half:disabled { flex: 0 0 0; opacity: 0; pointer-events: none; }
+.tl-nav-half:focus-visible { outline: 3px solid var(--secondary); outline-offset: -5px; border-radius: 50%; }
 
-.tl-nav:focus-visible, .tl-canvas button:focus-visible, .tl-full-btn:focus-visible, .tl-close:focus-visible {
+.tl-canvas button:focus-visible, .tl-full-btn:focus-visible, .tl-close:focus-visible {
     outline: 3px solid var(--secondary);
     outline-offset: 3px;
 }
 
+/* Franja actual en la vista completa: se resalta y al pulsarla se pasa a verla por franjas */
+.tl-window {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    padding: 0;
+    border: 1px dashed var(--current);
+    border-radius: 10px;
+    background: linear-gradient(180deg, transparent 0%, var(--current-glow-soft) 50%, transparent 100%);
+    opacity: .55;
+    cursor: zoom-in;
+    transition: left .5s ease, width .5s ease, opacity .3s ease;
+}
+.tl-window:hover { opacity: 1; }
+
 /* Panel superior con la tarjeta del elemento seleccionado: crece con animación y empuja el cronograma hacia abajo */
 .tl-detail {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
     height: 0;
     overflow: hidden;
@@ -492,9 +644,10 @@ a:focus-visible, button:focus-visible {
 
 /* Color por tipo (puesto / proyecto / formación) y estado (en curso = azul) */
 .tl-stage [data-type="job"]     { --c: var(--job-past); }
-.tl-stage [data-type="project"] { --c: var(--secondary); }
-.tl-stage [data-type="study"]   { --c: var(--tertiary); }
-.tl-stage [data-status="current"] { --c: var(--current); }
+.tl-stage [data-type="study"]   { --c: var(--study); }
+.tl-stage [data-type="project"] { --c: var(--study); }                        /* proyecto de formación */
+.tl-stage [data-type="project"][data-scope="work"] { --c: var(--job-past); }  /* proyecto laboral */
+.tl-stage [data-type="job"][data-status="current"] { --c: var(--current); }   /* trabajo actual: azul vivo */
 
 /* Eje: se desvanece en los extremos para sugerir que el tiempo continúa */
 .tl-axis {
@@ -676,6 +829,60 @@ a:focus-visible, button:focus-visible {
 /* Elemento seleccionado (su tarjeta está abierta) */
 .tl-canvas .is-active { outline: 3px solid var(--text-strong); outline-offset: 4px; }
 
+/* Etiquetas con el nombre de cada elemento, encima de la línea, unidas a él con un palito de su color.
+   index.js las reparte en filas (--ld = distancia desde la línea) para que no se pisen. */
+.tl-label {
+    position: absolute;
+    top: calc(var(--line-y) - var(--ld, 0px));
+    z-index: 4;
+    max-width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 9px 3px 3px;
+    border: 2px solid var(--c);                         /* borde entero del color del tipo */
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-strong);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    transition: left .5s ease, top .45s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, border-color .15s;
+}
+.tl-label.is-new { transition: none; }
+.tl-label-text { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tl-label-key {                                         /* letra del tipo: T(rabajo) / E(studio) / P(royecto) */
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--c);
+    color: var(--tl-today-on);
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}.tl-label::after {                                      /* palito hasta el elemento */
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--pole-x, 8px);
+    width: 2px;
+    height: var(--pole-h, 0px);
+    margin-left: -1px;
+    background: var(--c);
+    opacity: .6;
+    pointer-events: none;
+}
+.tl-label:hover { filter: brightness(1.2); }
+.tl-label[data-status="current"] { box-shadow: 0 0 10px 1px var(--current-glow-soft); }
+.tl-canvas .tl-label.is-active { outline-width: 2px; outline-offset: 2px; }
+
 /* Iconos de los extremos: cuántos proyectos (rombo) y puestos (círculo) quedan fuera de la franja */
 .tl-limit {
     position: absolute;
@@ -702,9 +909,9 @@ a:focus-visible, button:focus-visible {
     background: none;
     cursor: pointer;
 }
-.tl-limit-btn.is-project { --c: var(--secondary); }
+/* Contadores en color neutro: cuentan elementos de varios tipos, así que no usan los colores de la leyenda */
+.tl-limit-btn { --c: var(--tl-line); }
 .tl-limit-btn.is-zero { opacity: .45; }
-.tl-limit-btn.is-job { --c: var(--job-past); }
 .tl-limit-shape {
     position: absolute;
     inset: 0;
@@ -724,8 +931,7 @@ a:focus-visible, button:focus-visible {
     font-weight: 700;
     line-height: 1;
 }
-.tl-limit-btn.is-project .tl-limit-num { color: var(--on-secondary); }
-.tl-limit-btn.is-job .tl-limit-num { color: #ffffff; }
+.tl-limit-num { color: var(--tl-today-on); }
 
 /* Recuadro superior: año enfocado y nº de proyectos de ese año (encima de la tarjeta) */
 .tl-yearbox {
@@ -748,7 +954,9 @@ a:focus-visible, button:focus-visible {
     line-height: 1.1;
     color: var(--text-strong);
 }
-.tl-yearbox-count { pointer-events: auto; cursor: default; }
+.tl-yearbox-count { pointer-events: auto; cursor: default; margin-right: -6px; }
+.tl-yearbox-txt { font-size: 16px; font-weight: 600; color: var(--text-strong); }
+.tl-yearbox.is-zero .tl-yearbox-txt { opacity: .6; }
 
 /* Tarjeta del elemento seleccionado (dentro de .tl-detail): imagen a la izquierda, datos a la derecha */
 .tl-card {
@@ -868,8 +1076,9 @@ a:focus-visible, button:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
     .tl-bar[data-status="current"], .tl-node[data-status="current"] { animation: none; }
-    .tl-tick, .tl-year, .tl-today, .tl-bar, .tl-node, .tl-line, .tl-focus, .tl-detail, .tl-nav, .tl-stage, .tl-canvas,
-    .tl-canvas .is-out, .tl-limit-shape, .flag, .theme-btn, .theme-btn i { transition: none; }
+    :root, .tl-tick, .tl-year, .tl-today, .tl-bar, .tl-node, .tl-line, .tl-focus, .tl-detail, .tl-nav, .tl-nav::after,
+    .tl-nav-half, .tl-window, .tl-label, .tl-stage, .tl-canvas, .tl-canvas .is-out, .tl-limit-shape, .flag, .theme-btn, .theme-btn i,
+    .lang-menu, .lang.is-open .lang-menu, .lang-opt { transition: none; }
     .tl-card.is-shown { animation: none; }
     html { scroll-behavior: auto; }
 }
@@ -893,10 +1102,10 @@ a:focus-visible, button:focus-visible {
     color: var(--text-strong);
 }
 .lg { display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
-.tl-legend .is-current { flex-basis: 100%; }                  /* el puesto actual va en su propia línea, encima */
 .lg-job { border-radius: 50%; background: var(--job-past); }
-.lg-study { border-radius: 50%; background: var(--tertiary); }
-.lg-project { border-radius: 2px; background: var(--secondary); transform: rotate(45deg) scale(.85); }
+.lg-study { border-radius: 50%; background: var(--study); }
+.lg-project { border-radius: 2px; background: var(--study); transform: rotate(45deg) scale(.85); }
+.lg-project.is-work { background: var(--job-past); }
 .lg-current { border-radius: 50%; background: var(--current); box-shadow: 0 0 8px 2px var(--current-glow); }
 
 .tl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -912,6 +1121,55 @@ a:focus-visible, button:focus-visible {
     transition: background .15s, color .15s;
 }
 .tl-full-btn:hover { background: var(--btn-hover-bg); color: var(--btn-hover-text); }
+
+/*******************************************************
+* RESUMEN EN TEXTO (bajo el cronograma)
+*******************************************************/
+.cv-summary { margin-top: 28px; }
+.cv-summary-title {
+    margin-bottom: 14px;
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 600;
+    color: var(--text-strong);
+}
+.cv-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+}
+.cv-col {
+    padding: 16px 18px;
+    border: 1px solid var(--grid);
+    border-radius: 12px;
+    background: var(--surface);
+}
+.cv-col-title {
+    margin-bottom: 10px;
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--title);
+}
+.cv-col-title i { margin-right: 6px; }
+.cv-list { list-style: none; }
+.cv-item { padding: 10px 0 10px 14px; border-left: 3px solid var(--grid); }
+.cv-item + .cv-item { margin-top: 6px; }
+.cv-item[data-status="current"] { border-left-color: var(--current); }
+.cv-role { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--text-strong); }
+.cv-role a { color: inherit; text-decoration: underline; text-decoration-color: var(--grid); text-underline-offset: 3px; }
+.cv-role a:hover { text-decoration-color: currentColor; }
+.cv-meta { margin-top: 3px; font-size: 14px; color: var(--text); }
+.cv-org { font-weight: 600; }
+.cv-desc { margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--text); }
+.cv-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; list-style: none; }
+.cv-tags li {
+    padding: 1px 9px;
+    border: 1px solid var(--grid);
+    border-radius: 12px;
+    font-size: 12px;
+    color: var(--text-strong);
+}
 
 /*******************************************************
 * VENTANA DE CONTACTO
@@ -981,32 +1239,19 @@ a:focus-visible, button:focus-visible {
     .navbar.open { display: flex; }
     .navbar > a, .nav-link { height: 52px; padding: 0 20px; }
 
-    .settings { height: auto; }
-    .settings-btn { width: 100%; }
-    .settings-menu {
-        position: static;
-        width: auto;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-        background: rgba(0, 0, 0, 0.25);
-        /* En móvil el menú se pinta sobre el color principal: texto claro en ambos temas */
-        --text-strong: #ffffff;
-        --accent: #8fe3ff;
-        --grid: rgba(255, 255, 255, 0.3);
-        --glow-ring: #ffffff;
-        --glow: rgba(255, 255, 255, 0.55);
-        --sun: #ffd666;
-    }
+    /* Ajustes en una fila al final del menú; la lista de idiomas se abre hacia la derecha */
+    .nav-tools { height: 64px; padding: 0 20px; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+    .nav-tools::before { display: none; }                    /* en móvil ya los separa la raya horizontal */
 }
 
 @media (max-width: 700px) {
-    .timeline { --node: 24px; --bar: 12px; --nav: 34px; --yr: 14px; padding: 14px 10px 14px; }
-    .tl-stage { column-gap: 4px; }
+    .timeline { --node: 24px; --bar: 12px; --nav: 48px; --yr: 14px; padding: 14px 10px 14px; }
+    .tl-stage { column-gap: 6px; }
     .tl-detail { grid-column: 1 / -1; }                                   /* la tarjeta ocupa todo el ancho */
-    .tl-card::after { left: calc(var(--ax) + var(--nav) + 4px); }          /* y la flecha se corrige por los botones laterales */
-    .tl-nav { font-size: 14px; }
     .tl-limit-btn { --b: 30px; }
+    .tl-label { max-width: 140px; gap: 5px; padding: 2px 6px 2px 2px; font-size: 11px; }
+    .tl-label-key { width: 15px; height: 15px; font-size: 10px; }
+    .tl-yearbox-txt { font-size: 14px; }
     .tl-limit-num { font-size: 13px; }
     .tl-title { font-size: 18px; }
     .tl-org, .tl-desc { font-size: 14px; }

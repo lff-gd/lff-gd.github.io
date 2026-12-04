@@ -3,12 +3,14 @@
  *
  * Cada elemento de `items` es un hito o periodo. Campos:
  *   id        identificador único (= columna ID del Excel: fila - 3)
- *   type      'job'     -> puesto de trabajo (círculos + barra verde sobre la línea)
+ *   type      'job'     -> puesto de trabajo (círculos + barra azul sobre la línea)
  *             'project' -> proyecto (rombo)
- *             'study'   -> formación (círculos + barra lima)
+ *             'study'   -> formación (círculos + barra verde)
+ *   scope     solo proyectos: 'study' (formación, verde; por defecto) o 'work' (laboral, azul)
  *   from      'AAAA-MM' o 'AAAA'   (inicio, o fecha del hito). Lo anterior a `start` no se dibuja (las barras que empiezan antes salen cortadas por la izquierda).
  *   to        'AAAA-MM' | 'present' | (omitido = hito puntual)
  *   title     { es, en }  título de la tarjeta
+ *   short     { es, en } o texto único: nombre corto que se escribe sobre la línea del tiempo (si falta, se usa title)
  *   org       { es, en } o texto único (empresa / centro / evento)    [opcional]
  *   desc      { es, en }  qué se hizo o desarrolló                    [opcional]
  *   tags      [ ... ] o { es: [...], en: [...] }  palabras clave      [opcional]
@@ -19,8 +21,8 @@
  *   imageFit  'cover' = la imagen llena todo el hexágono (se recortan los bordes), para fotos sin fondo liso [opcional]
  *   example   true  -> tarjeta de ejemplo (borde discontinuo y etiqueta "Ejemplo"); quitar al poner datos reales
  *
- * Colores: lo que está "en curso" (to: 'present') se pinta en azul con brillo; el resto,
- * en verde oscuro (puestos), menta (proyectos) o lima (formación).
+ * Colores: trabajo actual (to: 'present') = azul vivo con brillo; trabajos anteriores = azul apagado;
+ * formación = verde; proyectos = rombo del color de su ámbito (scope).
  *
  * La fuente de edición es contenido/contenido.xlsx (hoja Experiencia): la web NO lo lee, se vuelca aquí a mano.
  */
@@ -31,8 +33,10 @@ window.TIMELINE = {
         {
             id: '0',
             type: 'project',
+            scope: 'study',
             from: '2021',
             title: { es: 'Lineage of Deities: Tale of Arges', en: 'Lineage of Deities: Tale of Arges' },
+            short: 'Lineage of Deities',
             org: { es: 'UAM, asignatura de videojuegos', en: 'UAM, video game course' },
             desc: {
                 es: 'Mi primer proyecto de videojuegos: redacté el GDD, diseñé la mazmorra y creé arte y animaciones.',
@@ -43,8 +47,10 @@ window.TIMELINE = {
         {
             id: '1',
             type: 'project',
+            scope: 'study',
             from: '2023-02',
             title: { es: 'The Root', en: 'The Root' },
+            short: 'The Root',
             org: { es: 'Global Game Jam', en: 'Global Game Jam' },
             desc: {
                 es: 'Premio al juego con la mejor temática. Diseñador y artista durante 48 horas.',
@@ -55,8 +61,10 @@ window.TIMELINE = {
         {
             id: '2',
             type: 'project',
+            scope: 'study',
             from: '2023-10',
             title: { es: 'The Endless Fishing Sheep', en: 'The Endless Fishing Sheep' },
+            short: 'Endless Fishing Sheep',
             org: { es: 'JAM, Madrid in Game', en: 'JAM, Madrid in Game' },
             desc: {
                 es: 'Diseño de mecánicas y flujo de juego, y programación de la interfaz.',
@@ -69,7 +77,8 @@ window.TIMELINE = {
             type: 'job',
             from: '2024-05',
             to: '2025-05',
-            title: { es: 'Talentum: QA en Dispositivos Móviles', en: 'Talentum: QA on Mobile Devices' },
+            title: { es: 'QA Tester en dispositivos móviles (programa Talentum)', en: 'Mobile QA Tester (Talentum programme)' },
+            short: 'QA · Telefónica',
             org: 'Telefónica',
             image: 'img/telefonica.jpg',
             imageFit: 'cover',
@@ -84,13 +93,14 @@ window.TIMELINE = {
             type: 'job',
             from: '2025-05',
             to: 'present',
-            title: { es: 'Ingeniero en QA', en: 'QA Engineer' },
+            title: { es: 'Ingeniero de QA', en: 'QA Engineer' },
+            short: 'QA · Hi-Iberia',
             org: 'Hi-Iberia',
             image: 'img/hi-iberia.jpg',
             imageBg: '#ffffff',
             desc: {
-                es: '1 año y 7 meses continuando con la ejecución de pruebas automáticas en las aplicaciones de televisión de pago de Telefónica.',
-                en: "1 year and 7 months continuing to run automated tests on Telefónica's pay-TV applications."
+                es: 'Ejecución de pruebas automáticas en las aplicaciones de televisión de pago de Telefónica, continuando el trabajo iniciado en Talentum.',
+                en: "Running automated tests on Telefónica's pay-TV applications, continuing the work started at Talentum."
             },
             tags: { es: ['QA', 'Pruebas automáticas'], en: ['QA', 'Test automation'] }
         },
@@ -100,6 +110,7 @@ window.TIMELINE = {
             from: '2016-09',
             to: '2023-09',
             title: { es: 'Grado en Ingeniería Informática', en: "Bachelor's Degree in Computer Engineering" },
+            short: { es: 'Grado Informática · UAM', en: 'BSc Computer Eng. · UAM' },
             org: 'Universidad Autónoma de Madrid',
             image: 'img/uam.jpg',
             imageBg: '#4b772a'
@@ -110,6 +121,7 @@ window.TIMELINE = {
             from: '2022-10',
             to: '2023-10',
             title: { es: 'Máster en Diseño y Desarrollo de Videojuegos', en: "Master's Degree in Video Game Design and Development" },
+            short: { es: 'Máster Videojuegos · UCM', en: 'MSc Video Games · UCM' },
             org: 'Universidad Complutense de Madrid',
             image: 'img/ucm.jpg',
             imageBg: '#ffffff'
