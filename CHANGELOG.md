@@ -5,6 +5,27 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Añadido
+- **Nombres sobre la línea del cronograma**: cada puesto, estudio y proyecto lleva una etiqueta corta (campo `short` de `timeline-data.js`) unida a su elemento con un palito, para entenderlo sin pulsar. Se reparten en filas para no pisarse; si no caben, se quedan fuera las menos importantes (primero se colocan lo que está en curso, luego puestos, formación y proyectos).
+- **Resumen en texto** bajo el cronograma ("En resumen": experiencia, formación y proyectos destacados) en el propio HTML, legible por buscadores, lectores de pantalla y herramientas de selección, que no ejecutan JavaScript.
+- **Datos estructurados** schema.org (`Person`, JSON-LD) en el `<head>`.
+- Los proyectos tienen `id` (`p-gloom-reaper`, `p-the-root`, `p-fishing-sheep`, `p-lineage`) y el resumen enlaza a ellos.
+
+### Cambiado
+- **Ajustes dentro del menú principal**: desaparece el desplegable "Ajustes"; quedan el engranaje (decorativo), el botón de idioma y el pulsador luna/sol. El botón de idioma muestra la bandera actual y despliega con animación (persiana) los demás idiomas disponibles.
+- **Cambio de tema suave**: al pasar de modo oscuro a claro (y al revés) los colores cambian de tono durante ~1 s (variables de color registradas con `@property`), incluido el degradado del cronograma.
+- **Cronograma**: se abre en la **vista completa** con la franja actual de 4 años resaltada (al pulsarla se pasa a verlo por franjas). Los dos botones laterales se sustituyen por **un botón circular a la derecha** partido en dos mitades (izquierda = retroceder, derecha = avanzar); en cada extremo solo queda la acción posible. Desaparece el ojo de "vista completa" (se usa el botón inferior).
+- **Colores del cronograma** (menos confusos): trabajo = azul (vivo con brillo el actual, apagado los anteriores), formación = verde (antes lima), proyectos = rombo del color de su ámbito (nuevo campo `scope`: `'study'` o `'work'`). Contadores en color neutro. Leyenda: Trabajo actual, Trabajo anterior, Formación, Proyecto laboral (solo si hay alguno), Proyecto de formación.
+- **Etiquetas** con el borde entero del color del tipo y una letra inicial: T/E/P (W/S/P en inglés).
+- **Botón circular**: el límite derecho es la vista completa. Desde la franja actual, "avanzar" lleva a la vista completa, que solo permite "retroceder" (vuelve a la franja actual). Flechas algo más separadas de la divisoria.
+- Menú: engranaje más grande y sin la flecha del botón de idioma; línea vertical que separa los enlaces de los ajustes. La lista de idiomas sale en vertical justo debajo de la bandera y solo con banderas (sin texto).
+- Colores del cronograma más fáciles de distinguir: trabajo anterior en azul apagado tirando a azul real (`#4f74b3`) y formación en verde vivo (`#2fbf5f`).
+- La sección pasa a llamarse **"Experiencia y formación"** (EN: "Experience & education"), y la introducción indica que se puede pulsar cualquier elemento.
+- El recuadro del año dice en texto cuántos proyectos hay ("2 proyectos").
+- Textos: el puesto de Telefónica pasa a "QA Tester en dispositivos móviles (programa Talentum)" y el de Hi-Iberia a "Ingeniero de QA", con una descripción que no caduca (antes decía "1 año y 7 meses").
+
 ## [0.2.0] - 2026-12-03
 
 ### Añadido

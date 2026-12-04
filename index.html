@@ -24,6 +24,33 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
     <link rel="stylesheet" href="style.css" />
+
+    <!-- Datos estructurados (schema.org) para buscadores y herramientas de selección. Mantener al día con la experiencia. -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Luis Fernández Freire",
+        "jobTitle": "Game Designer",
+        "url": "https://lff-gd.github.io/",
+        "sameAs": ["https://www.linkedin.com/in/luisfernandezfreire/"],
+        "worksFor": { "@type": "Organization", "name": "Hi-Iberia" },
+        "alumniOf": [
+            { "@type": "CollegeOrUniversity", "name": "Universidad Complutense de Madrid" },
+            { "@type": "CollegeOrUniversity", "name": "Universidad Autónoma de Madrid" }
+        ],
+        "hasCredential": [
+            { "@type": "EducationalOccupationalCredential", "credentialCategory": "degree",
+              "name": "Máster en Diseño y Desarrollo de Videojuegos",
+              "recognizedBy": { "@type": "CollegeOrUniversity", "name": "Universidad Complutense de Madrid" } },
+            { "@type": "EducationalOccupationalCredential", "credentialCategory": "degree",
+              "name": "Grado en Ingeniería Informática",
+              "recognizedBy": { "@type": "CollegeOrUniversity", "name": "Universidad Autónoma de Madrid" } }
+        ],
+        "knowsAbout": ["Game Design", "Level Design", "Enemy Design", "Game Design Document", "Playtesting",
+                       "Quality Assurance", "Test Automation", "Unreal Engine 4", "Unity", "UI Programming"]
+    }
+    </script>
 </head>
 <body>
     <!-- HEADER -->
@@ -36,37 +63,34 @@
         </button>
 
         <nav class="navbar" id="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.main">
-            <a href="#experiencia" data-i18n="nav.experience">Experiencia laboral</a>
+            <a href="#experiencia" data-i18n="nav.experience">Experiencia y formación</a>
             <a href="#proyectos" data-i18n="nav.projects">Proyectos</a>
             <button type="button" class="nav-link" id="contact-open" aria-haspopup="dialog" data-i18n="nav.contact">Contacto</button>
 
-            <div class="settings">
-                <button type="button" class="nav-link settings-btn" id="settings-btn"
-                        aria-haspopup="true" aria-expanded="false" aria-controls="settings-menu">
-                    <i class="fas fa-cog" aria-hidden="true"></i>
-                    <span data-i18n="nav.settings">Ajustes</span>
-                </button>
+            <!-- Ajustes: engranaje (decorativo) + idioma + modo oscuro, dentro del propio menú -->
+            <div class="nav-tools" role="group" aria-label="Ajustes" data-i18n-attr="aria-label:nav.settings">
+                <i class="fas fa-cog nav-tools-icon" aria-hidden="true"></i>
 
-                <div class="settings-menu" id="settings-menu" hidden>
-                    <div class="setting-row">
-                        <span class="setting-label"><i class="fas fa-globe" aria-hidden="true"></i> <span data-i18n="settings.language">Idioma</span></span>
-                        <div class="flags" role="group" aria-label="Idioma" data-i18n-attr="aria-label:settings.language">
-                            <button type="button" class="flag" data-lang="es" aria-pressed="true" lang="es" title="Español" aria-label="Español">
-                                <img src="img/flag-es.svg" alt="" width="32" height="32">
-                            </button>
-                            <button type="button" class="flag" data-lang="en" aria-pressed="false" lang="en" title="English" aria-label="English">
-                                <img src="img/flag-us.svg" alt="" width="32" height="32">
-                            </button>
-                        </div>
-                    </div>
-                    <div class="setting-row setting-row-end">
-                        <!-- Luna = modo oscuro, sol = modo claro. El CSS anima el cambio según data-theme; la etiqueta la pone index.js -->
-                        <button type="button" class="theme-btn" id="dark-switch" aria-label="Cambiar a modo claro">
-                            <i class="fas fa-moon theme-moon" aria-hidden="true"></i>
-                            <i class="fas fa-sun theme-sun" aria-hidden="true"></i>
-                        </button>
-                    </div>
+                <!-- Idioma: el botón muestra la bandera del idioma actual y despliega los demás. index.js oculta el actual de la lista -->
+                <div class="lang" id="lang">
+                    <button type="button" class="lang-btn" id="lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu">
+                        <span class="flag"><img id="lang-btn-img" src="img/flag-es.svg" alt="" width="32" height="32"></span>
+                    </button>
+                    <ul class="lang-menu" id="lang-menu">
+                        <li><button type="button" class="lang-opt" data-lang="es" lang="es" aria-label="Español" title="Español">
+                            <span class="flag"><img src="img/flag-es.svg" alt="" width="32" height="32"></span>
+                        </button></li>
+                        <li><button type="button" class="lang-opt" data-lang="en" lang="en" aria-label="English" title="English">
+                            <span class="flag"><img src="img/flag-us.svg" alt="" width="32" height="32"></span>
+                        </button></li>
+                    </ul>
                 </div>
+
+                <!-- Luna = modo oscuro, sol = modo claro. El CSS anima el cambio según data-theme; la etiqueta la pone index.js -->
+                <button type="button" class="theme-btn" id="dark-switch" aria-label="Cambiar a modo claro">
+                    <i class="fas fa-moon theme-moon" aria-hidden="true"></i>
+                    <i class="fas fa-sun theme-sun" aria-hidden="true"></i>
+                </button>
             </div>
         </nav>
     </header>
@@ -74,8 +98,8 @@
     <main id="top">
         <!-- EXPERIENCIA LABORAL -->
         <section class="section section-wide" id="experiencia" aria-labelledby="experiencia-title">
-            <h2 class="section-title" id="experiencia-title" data-i18n="tl.title">Experiencia laboral</h2>
-            <p class="section-intro" data-i18n="tl.intro">Mi recorrido formativo y profesional a lo largo del tiempo.</p>
+            <h2 class="section-title" id="experiencia-title" data-i18n="tl.title">Experiencia y formación</h2>
+            <p class="section-intro" data-i18n="tl.intro">Mi recorrido formativo y profesional a lo largo del tiempo. Pulsa cualquier elemento para ver el detalle.</p>
 
             <!--
                 Cronograma horizontal. Se dibuja entero en index.js a partir de timeline-data.js
@@ -85,24 +109,31 @@
                 <div class="tl-stage">
                     <!-- Año enfocado y nº de proyectos de ese año; lo rellena index.js -->
                     <div class="tl-yearbox" id="tl-yearbox"></div>
-                    <button type="button" class="tl-nav tl-prev" id="tl-prev" data-i18n-attr="aria-label:tl.prev" aria-label="Años anteriores">
-                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
-                    </button>
                     <!-- Panel con la tarjeta del elemento seleccionado (imagen + datos), debajo del año; lo rellena index.js -->
                     <div class="tl-detail" id="tl-detail" aria-live="polite"></div>
                     <div class="tl-scroll">
                         <div class="tl-canvas"></div>
                     </div>
-                    <button type="button" class="tl-nav tl-next" id="tl-next" data-i18n-attr="aria-label:tl.next" aria-label="Años siguientes">
-                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                    </button>
+                    <!-- Botón circular único a la derecha: mitad izquierda = retroceder, mitad derecha = avanzar.
+                         En un extremo solo queda la acción posible (lo gestiona index.js). -->
+                    <div class="tl-nav" id="tl-nav" role="group" aria-label="Navegar por los años" data-i18n-attr="aria-label:tl.nav">
+                        <button type="button" class="tl-nav-half is-prev" id="tl-prev" data-i18n-attr="aria-label:tl.prev" aria-label="Años anteriores">
+                            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="tl-nav-half is-next" id="tl-next" data-i18n-attr="aria-label:tl.next" aria-label="Años siguientes">
+                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="tl-foot">
                     <ul class="tl-legend" aria-hidden="true">
-                        <li class="is-current"><span class="lg lg-current"></span> <span data-i18n="tl.legend.current">En curso</span></li>
-                        <li><span class="lg lg-job"></span> <span data-i18n="tl.legend.job">Puesto de trabajo</span></li>
+                        <!-- Trabajo = azul (vivo si es el actual), formación = verde, proyectos = rombo del color de su ámbito.
+                             index.js oculta "Proyecto laboral" si no hay ninguno. -->
+                        <li><span class="lg lg-current"></span> <span data-i18n="tl.legend.current">Trabajo actual</span></li>
+                        <li><span class="lg lg-job"></span> <span data-i18n="tl.legend.job">Trabajo anterior</span></li>
                         <li><span class="lg lg-study"></span> <span data-i18n="tl.legend.study">Formación</span></li>
-                        <li><span class="lg lg-project"></span> <span data-i18n="tl.legend.project">Proyecto</span></li>
+                        <li id="lg-project-work"><span class="lg lg-project is-work"></span> <span data-i18n="tl.legend.projectWork">Proyecto laboral</span></li>
+                        <li><span class="lg lg-project"></span> <span data-i18n="tl.legend.project">Proyecto de formación</span></li>
                     </ul>
                     <!-- El texto de los botones lo pone index.js (franjas de 4 años / vista completa; unir / desglosar) -->
                     <div class="tl-actions">
@@ -111,6 +142,70 @@
                     </div>
                 </div>
                 <noscript><p class="section-intro">Activa JavaScript para ver el cronograma.</p></noscript>
+            </div>
+
+            <!--
+                RESUMEN EN TEXTO. Es lo que leen los buscadores, los lectores de pantalla y las herramientas de
+                selección (no ejecutan JavaScript, así que no ven el cronograma), y un vistazo rápido para quien
+                tenga prisa. MANTENER SINCRONIZADO con timeline-data.js (y con los proyectos de más abajo).
+            -->
+            <div class="cv-summary">
+                <h3 class="cv-summary-title" data-i18n="cv.title">En resumen</h3>
+                <div class="cv-cols">
+                    <section class="cv-col" aria-labelledby="cv-exp">
+                        <h4 class="cv-col-title" id="cv-exp"><i class="fas fa-briefcase" aria-hidden="true"></i> <span data-i18n="cv.experience">Experiencia</span></h4>
+                        <ol class="cv-list">
+                            <li class="cv-item" data-status="current">
+                                <h5 class="cv-role" data-i18n="cv.hi.role">Ingeniero de QA</h5>
+                                <p class="cv-meta"><span class="cv-org">Hi-Iberia</span> · <time datetime="2025-05">05/2025</time> – <span data-i18n="tl.present">Actualidad</span></p>
+                                <p class="cv-desc" data-i18n="cv.hi.desc">Ejecución de pruebas automáticas en las aplicaciones de televisión de pago de Telefónica, continuando el trabajo iniciado en Talentum.</p>
+                                <ul class="cv-tags"><li>QA</li><li data-i18n="cv.tag.auto">Pruebas automáticas</li></ul>
+                            </li>
+                            <li class="cv-item">
+                                <h5 class="cv-role" data-i18n="cv.tal.role">QA Tester en dispositivos móviles (programa Talentum)</h5>
+                                <p class="cv-meta"><span class="cv-org">Telefónica</span> · <time datetime="2024-05">05/2024</time> – <time datetime="2025-05">05/2025</time></p>
+                                <p class="cv-desc" data-i18n="cv.tal.desc">1 año ejecutando pruebas en las aplicaciones de televisión de pago de Telefónica: 8 meses manuales y 4 automáticas.</p>
+                                <ul class="cv-tags"><li>QA</li><li data-i18n="cv.tag.manual">Pruebas manuales</li><li data-i18n="cv.tag.auto">Pruebas automáticas</li></ul>
+                            </li>
+                        </ol>
+                    </section>
+
+                    <section class="cv-col" aria-labelledby="cv-edu">
+                        <h4 class="cv-col-title" id="cv-edu"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <span data-i18n="cv.education">Formación</span></h4>
+                        <ol class="cv-list">
+                            <li class="cv-item">
+                                <h5 class="cv-role" data-i18n="cv.ucm.title">Máster en Diseño y Desarrollo de Videojuegos</h5>
+                                <p class="cv-meta"><span class="cv-org">Universidad Complutense de Madrid</span> · <time datetime="2022-10">10/2022</time> – <time datetime="2023-10">10/2023</time></p>
+                            </li>
+                            <li class="cv-item">
+                                <h5 class="cv-role" data-i18n="cv.uam.title">Grado en Ingeniería Informática</h5>
+                                <p class="cv-meta"><span class="cv-org">Universidad Autónoma de Madrid</span> · <time datetime="2016-09">09/2016</time> – <time datetime="2023-09">09/2023</time></p>
+                            </li>
+                        </ol>
+                    </section>
+
+                    <section class="cv-col" aria-labelledby="cv-proj">
+                        <h4 class="cv-col-title" id="cv-proj"><i class="fas fa-gamepad" aria-hidden="true"></i> <span data-i18n="cv.projects">Proyectos destacados</span></h4>
+                        <ol class="cv-list">
+                            <li class="cv-item">
+                                <h5 class="cv-role"><a href="#p-gloom-reaper">Gloom Reaper</a></h5>
+                                <p class="cv-desc" data-i18n="cv.gr.desc">Proyecto de Fin de Máster (UE 4.27, beat 'em up): diseño de los enemigos y de los niveles, y responsable del departamento de Diseño en un equipo de 35 personas.</p>
+                            </li>
+                            <li class="cv-item">
+                                <h5 class="cv-role"><a href="#p-the-root">The Root</a></h5>
+                                <p class="cv-desc" data-i18n="cv.root.desc">Global Game Jam 2023 (Unity): premio al juego con la mejor temática. Diseño y arte en 48 horas.</p>
+                            </li>
+                            <li class="cv-item">
+                                <h5 class="cv-role"><a href="#p-fishing-sheep">The Endless Fishing Sheep</a></h5>
+                                <p class="cv-desc" data-i18n="cv.efs.desc">JAM de Madrid in Game, octubre de 2023 (Unity): diseño de mecánicas y del flujo de juego, y programación de la interfaz.</p>
+                            </li>
+                            <li class="cv-item">
+                                <h5 class="cv-role"><a href="#p-lineage">Lineage of Deities</a></h5>
+                                <p class="cv-desc" data-i18n="cv.lod.desc">UAM, 2021 (Unity, metroidvania): GDD, diseño de nivel, arte y animación. Mi primer videojuego.</p>
+                            </li>
+                        </ol>
+                    </section>
+                </div>
             </div>
         </section>
 
@@ -125,7 +220,7 @@
                 <h3 class="subsection-title"><i class="fas fa-gamepad" aria-hidden="true"></i> <span data-i18n="proj.games">Videojuegos</span></h3>
 
                 <!-- Gloom Reaper -->
-                <article class="project">
+                <article class="project" id="p-gloom-reaper">
                     <h4 class="title">Gloom Reaper</h4>
                     <p class="subtitle" data-i18n="p.gr.sub">Desarrollado en UE 4.27 | Beat 'em up | Proyecto de Final de Máster</p>
                     <div class="box-text">
@@ -155,7 +250,7 @@
                 <div class="separator"><hr /></div>
 
                 <!-- The Root -->
-                <article class="project">
+                <article class="project" id="p-the-root">
                     <h4 class="title">The Root</h4>
                     <p class="subtitle" data-i18n="p.root.sub">Desarrollado en Unity 2021.3.18f1 | Arcade, Puzzle | Global Game Jam: 2023</p>
                     <div class="box-text">
@@ -185,7 +280,7 @@
                 <div class="separator"><hr /></div>
 
                 <!-- The Endless Fishing Sheep -->
-                <article class="project">
+                <article class="project" id="p-fishing-sheep">
                     <h4 class="title">The Endless Fishing Sheep</h4>
                     <p class="subtitle" data-i18n="p.efs.sub">Desarrollado en Unity 2021.3.18f1 | Arcade, Supervivencia | JAM, Madrid in Game: Octubre 2023</p>
                     <div class="box-text">
@@ -215,7 +310,7 @@
                 <div class="separator"><hr /></div>
 
                 <!-- Lineage of Deities: Tale of Arges -->
-                <article class="project">
+                <article class="project" id="p-lineage">
                     <h4 class="title">Lineage of Deities: Tale of Arges</h4>
                     <p class="subtitle" data-i18n="p.lod.sub">Desarrollado en Unity | Metroidvania | UAM, asignatura de videojuegos 2021</p>
                     <div class="box-text">

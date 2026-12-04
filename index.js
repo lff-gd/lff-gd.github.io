@@ -23,6 +23,7 @@
         // Textos que solo usa el JS (no existen como elemento en el HTML)
         'project.more': 'Saber más',
         'project.less': 'Ocultar',
+        'settings.language': 'Idioma',
         'settings.toLight': 'Cambiar a modo claro',
         'settings.toDark': 'Cambiar a modo oscuro',
         'tl.split': 'Desglosar puestos y formación',
@@ -33,7 +34,12 @@
         'tl.close': 'Cerrar',
         'tl.full': 'Ver cronograma completo',
         'tl.window': 'Ver por franjas de 4 años',
+        'tl.band': 'Ver esta franja de 4 años',
         'tl.projects': 'proyectos',
+        'tl.project1': 'proyecto',
+        'tl.key.job': 'T',             // letra inicial de las etiquetas: Trabajo, Estudio, Proyecto
+        'tl.key.study': 'E',
+        'tl.key.project': 'P',
         'tl.jobs': 'puestos o estudios',
         'tl.earlier': 'en años anteriores (pulsa para verlos)',
         'tl.later': 'en años posteriores (pulsa para verlos)'
@@ -79,9 +85,7 @@
         attrEls.forEach(({ el, attr, key }) => { el.setAttribute(attr, tr(key)); });
         document.title = tr('meta.title');
 
-        document.querySelectorAll('[data-lang]').forEach(btn => {
-            btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
-        });
+        updateLangButton();
         document.querySelectorAll('.read-more-btn').forEach(updateReadMoreLabel);
         updateDarkState();
         renderTimeline();
@@ -89,9 +93,11 @@
 
     /* ======================================================================
      * CRONOGRAMA HORIZONTAL POR FRANJAS
-     *  - Muestra una franja de 4 años (el año enfocado es el 2.º). Los botones laterales la
-     *    mueven de 2 en 2 años; el último año visible es, como mucho, el siguiente al actual.
-     *    Al llegar al final, el botón derecho pasa a ser un ojo (vista completa).
+     *  - Al cargar se ve el cronograma completo, con la franja actual (4 años) resaltada; al pulsarla o con
+     *    el botón inferior se pasa a verlo por franjas (el año enfocado es el 2.º). El botón circular de la
+     *    derecha la mueve de 2 en 2 años (mitad izquierda = atrás, derecha = adelante). Pasada la franja
+     *    actual se llega a la vista completa, que es el límite derecho; en cada extremo solo queda la acción
+     *    posible. El último año visible en una franja es, como mucho, el siguiente al actual.
      *  - El ratón ilumina el año sobre el que está; arriba se muestra ese año y sus proyectos.
      *    En los extremos, iconos con el número de proyectos / puestos fuera de la franja.
      *  - Línea blanca dividida en años. Puestos: círculos + barra verde. Formación: círculos + barra
@@ -109,6 +115,7 @@
     const tlCanvas = document.querySelector('.tl-canvas');
     const tlStage = document.querySelector('.tl-stage');
     const tlDetail = document.getElementById('tl-detail');
+    const tlNav = document.getElementById('tl-nav');
     const tlPrev = document.getElementById('tl-prev');
     const tlNext = document.getElementById('tl-next');
     const tlFullBtn = document.getElementById('tl-full');
@@ -116,9 +123,9 @@
     const PLACEHOLDER_IMG = 'img/placeholder.svg';
 
     const WIN = 4;                     // años visibles por franja
-    const STEP = 2;                    // años que avanzan los botones laterales
-    let winStart = null;               // primer año de la franja
-    let fullView = false;              // true = vista completa
+    const STEP = 2;                    // años que avanza el botón circular
+    let winStart = null;               // primer año de la franja (al inicio, la actual)
+    let fullView = true;               // true = vista completa (así se abre la página)
     let split = false;                 // true = puestos y formación fuera de la línea, en carriles propios
     let tlEntries = [];                // un registro por proyecto / puesto / estudio
     let tlAxis = null;                 // elementos del eje (línea, años, hoy...)
@@ -186,7 +193,13 @@
         A.focus = mk('div', 'tl-focus');
         A.past = mk('div', 'tl-line');
         A.future = mk('div', 'tl-line is-future');
-        axis.append(A.focus, A.past, A.future);
+        // Franja actual resaltada en la vista completa; al pulsarla se pasa a verla por franjas
+        A.band = mk('button', 'tl-window');
+        A.band.type = 'button';
+        A.band.setAttribute('aria-label', tr('tl.band'));
+        A.band.title = tr('tl.band');
+        A.band.addEventListener('click', () => setFullView(false));
+        axis.append(A.band, A.focus, A.past, A.future);
 
         for (let y = S; y <= E + 1; y++) {
             const tick = mk('div', 'tl-tick');
@@ -212,7 +225,8 @@
         tlYearBox._count = mk('span', 'tl-limit-btn is-project tl-yearbox-count');
         tlYearBox._num = mk('span', 'tl-limit-num');
         tlYearBox._count.append(mk('span', 'tl-limit-shape'), tlYearBox._num);
-        tlYearBox.append(tlYearBox._year, tlYearBox._count);
+        tlYearBox._txt = mk('span', 'tl-yearbox-txt');                    // "2 proyectos" también en texto
+        tlYearBox.append(tlYearBox._year, tlYearBox._count, tlYearBox._txt);
 
         // Elementos, ordenados por fecha de inicio
         const items = (TL.items || []).slice().sort((a, b) =>
@@ -228,6 +242,7 @@
 
             const type = item.type || 'job';
             const status = item.to === 'present' ? 'current' : 'past';
+            const scope = type === 'project' ? (item.scope === 'work' ? 'work' : 'study') : '';   // ámbito del proyecto (color)
             const shape = type === 'project' ? 'diamond' : 'circle';
             const key = String(item.id !== undefined ? item.id : idx);
             const cardId = 'tl-card-' + key;
@@ -242,6 +257,7 @@
                 const el = mk('button', cls);
                 el.type = 'button';
                 el.dataset.type = type; el.dataset.status = status;
+                if (scope) el.dataset.scope = scope;
                 el.setAttribute('aria-controls', cardId);
                 el.setAttribute('aria-expanded', 'false');
                 el.setAttribute('aria-label', title + ', ' + periodText);
@@ -251,6 +267,21 @@
             };
 
             const entry = { key, type, x1, x2, cx: x1, vis: true, lane: 0, triggers };
+
+            // Etiqueta con el nombre corto, encima de la línea y unida al elemento con un palito.
+            // Es otra forma de abrir la tarjeta con el ratón; para teclado y lectores ya están los nodos.
+            const lab = mk('button', 'tl-label is-new');             // is-new: la primera vez se coloca sin animación
+            lab.type = 'button';
+            lab.tabIndex = -1;
+            lab.setAttribute('aria-hidden', 'true');
+            lab.dataset.type = type; lab.dataset.status = status;
+            if (scope) lab.dataset.scope = scope;
+            lab.appendChild(mk('span', 'tl-label-key', tr('tl.key.' + type)));     // T / E / P (W / S / P en inglés)
+            lab.appendChild(mk('span', 'tl-label-text', loc(item.short) || title));
+            lab.addEventListener('click', () => setActive(activeKey === key ? null : key));
+            axis.appendChild(lab);
+            entry.label = lab;
+            triggers.push(lab);
             if (isRange) {
                 entry.bar = trigger('tl-bar');
                 entry.endNode = trigger('tl-node is-end ' + shape);
@@ -264,6 +295,7 @@
             card.id = cardId;
             card.setAttribute('aria-label', title);
             card.dataset.type = type; card.dataset.status = status;
+            if (scope) card.dataset.scope = scope;
             if (item.example) card.dataset.example = '';
 
             // Imagen en un marco hexagonal: lo que no cubre la imagen se rellena con su color de fondo
@@ -313,6 +345,10 @@
         });
 
         assignLanes();
+
+        // La leyenda solo muestra "Proyecto laboral" si hay alguno
+        const lgWork = document.getElementById('lg-project-work');
+        if (lgWork) lgWork.hidden = !(TL.items || []).some(i => i.type === 'project' && i.scope === 'work');
 
         // Iconos de los extremos (cuántos proyectos / puestos quedan fuera de la franja)
         limitBoxes = { '-1': mk('div', 'tl-limit tl-limit-left'), '1': mk('div', 'tl-limit tl-limit-right') };
@@ -429,6 +465,9 @@
         A.future.style.left = 'max(0px, ' + nowL + ')';
         A.today.style.left = nowL;
         out(A.today, A.nowFrac < from || A.nowFrac > end);
+        A.band.style.left = left(winStart);
+        A.band.style.width = 'calc(' + (WIN / span).toFixed(5) + ' * ' + inner + ')';
+        out(A.band, !fullView);
         A.ticks.forEach(t => { t.style.left = left(t._y); out(t, t._y < from || t._y > end); });
         A.years.forEach(l => {
             l.style.left = left(l._y);
@@ -466,12 +505,49 @@
             e.card.style.setProperty('--ax', Math.min(Math.max(ax, 28), W - 28) + 'px');
         });
 
-        // Altura del lienzo: franja de "hoy", carriles superiores, línea y etiquetas
+        // Etiquetas con el nombre: se reparten en filas encima de los elementos para que no se pisen
+        // (cada una en la fila más baja libre). Se colocan por importancia (en curso, puestos, formación,
+        // proyectos): si no caben en el máximo de filas, la que no se muestra es la menos importante.
         const cs = getComputedStyle(tlStage);
         const node = parseFloat(cs.getPropertyValue('--node')) || 34;
         const maxLane = Math.max(0, ...tlEntries.map(e => e.lane));
-        const topZone = 40;
-        const lineY = topZone + maxLane * (node + 14) + node / 2;
+        const narrow = W < 520;
+        const rowH = narrow ? 24 : 30;
+        const maxRows = narrow ? 3 : 4;
+        const rank = e => (e.x2 !== null && e.endNode.dataset.status === 'current') ? 0
+            : ({ job: 1, study: 2, project: 3 })[e.type] || 3;
+        const rowsUsed = [];                                   // por fila, tramos [x, x + ancho] ocupados
+        const placed = [];
+        tlEntries
+            .map(e => ({ e, ax: padx + (Math.max(e.x1, from) - from) / span * (W - 2 * padx), w: e.label.offsetWidth }))
+            .sort((a, b) => rank(a.e) - rank(b.e) || a.ax - b.ax)
+            .forEach(p => {
+                if (!p.e.vis) { out(p.e.label, true); return; }
+                const x = Math.max(Math.min(p.ax - 8, W - 36 - p.w), 0);     // fuera del desvanecido de los bordes
+                const free = r => (rowsUsed[r] || []).every(([a, b]) => x + p.w + 8 <= a || x >= b + 8);
+                let r = 0;
+                while (r < maxRows && !free(r)) r++;
+                if (r >= maxRows) { out(p.e.label, true); return; }
+                (rowsUsed[r] = rowsUsed[r] || []).push([x, x + p.w]);
+                placed.push({ e: p.e, x, r, pole: p.ax - x });
+            });
+        const rows = rowsUsed.length;
+        const laneH = node + 14;
+        placed.forEach(({ e, x, r, pole }) => {
+            const lab = e.label;
+            const d = maxLane * laneH + node / 2 + 8 + (r + 1) * rowH;      // distancia de la línea a la parte de arriba de la etiqueta
+            const poleH = d - lab.offsetHeight - (e.lane * laneH + node / 2) + 2;
+            lab.style.left = x + 'px';
+            lab.style.setProperty('--ld', d + 'px');
+            lab.style.setProperty('--pole-x', pole + 'px');
+            lab.style.setProperty('--pole-h', Math.max(poleH, 0) + 'px');
+            out(lab, false);
+            if (lab.classList.contains('is-new')) { void lab.offsetWidth; lab.classList.remove('is-new'); }
+        });
+
+        // Altura del lienzo: franja de "hoy", filas de etiquetas, carriles superiores, línea y años
+        const topZone = 34 + rows * rowH + 8;
+        const lineY = topZone + maxLane * laneH + node / 2;
         tlStage.style.setProperty('--line-y', lineY + 'px');
         tlCanvas.style.height = (lineY + 70) + 'px';
 
@@ -494,9 +570,9 @@
         tlYearBox._year.textContent = String(y);
         tlYearBox._num.textContent = String(n);
         tlYearBox._count.classList.toggle('is-zero', n === 0);
-        const label = y + ': ' + n + ' ' + tr('tl.projects');
-        tlYearBox._count.title = label;
-        tlYearBox._count.setAttribute('aria-label', label);
+        tlYearBox._count.setAttribute('aria-hidden', 'true');
+        tlYearBox._txt.textContent = tr(n === 1 ? 'tl.project1' : 'tl.projects');
+        tlYearBox.classList.toggle('is-zero', n === 0);
     }
 
     // Iconos de los extremos: rombo = proyectos, círculo = puestos o estudios, con su cantidad dentro
@@ -549,6 +625,7 @@
 
     function setFullView(full) {
         fullView = full;
+        if (full) winStart = tlBounds().maxStart;         // la vista completa resalta la franja actual, y al salir se vuelve a ella
         setActive(null);
         focusYear(null);
         syncMode();
@@ -577,17 +654,27 @@
         }
     }
 
-    // Botones laterales. Al llegar al final por la derecha, el botón "siguiente" pasa a ser un ojo
-    // (vista completa); en la vista completa los dos botones desaparecen (lo gestiona el CSS).
+    // Botón circular. El recorrido es: franja más antigua … franja actual → vista completa.
+    //  - Límite izquierdo (franja más antigua): solo avanzar.
+    //  - Franja actual: avanzar lleva a la vista completa.
+    //  - Límite derecho (vista completa): solo retroceder, que vuelve a la franja actual.
+    // En un extremo se pliega la mitad que no sirve y la otra ocupa todo el círculo.
     function updateNav() {
+        if (!tlNav) return;
         const b = tlBounds();
-        const atEnd = !fullView && winStart >= b.maxStart;
-        tlPrev.disabled = fullView || winStart <= b.minStart;
-        tlNext.classList.toggle('is-eye', atEnd);
-        tlNext.firstElementChild.className = 'fas ' + (atEnd ? 'fa-eye' : 'fa-chevron-right');
-        const label = tr(atEnd ? 'tl.full' : 'tl.next');
-        tlNext.setAttribute('aria-label', label);
-        tlNext.title = atEnd ? label : '';
+        const canPrev = fullView || winStart > b.minStart;
+        const canNext = !fullView;
+        const focused = document.activeElement;
+        tlPrev.disabled = !canPrev;
+        tlNext.disabled = !canNext;
+        tlNav.classList.toggle('is-single', canPrev !== canNext);
+        const nextLabel = tr(!fullView && winStart >= b.maxStart ? 'tl.full' : 'tl.next');
+        const prevLabel = tr(fullView ? 'tl.band' : 'tl.prev');
+        tlNext.setAttribute('aria-label', nextLabel); tlNext.title = nextLabel;
+        tlPrev.setAttribute('aria-label', prevLabel); tlPrev.title = prevLabel;
+        // Si la mitad que tenía el foco se pliega, el foco pasa a la otra
+        if (focused === tlPrev && !canPrev && canNext) tlNext.focus();
+        if (focused === tlNext && !canNext && canPrev) tlPrev.focus();
     }
 
     // Año sobre el que está el ratón (null = ninguno): se ilumina su franja de la línea del tiempo
@@ -616,12 +703,15 @@
 
     function setupTimeline() {
         if (!tlCanvas) return;
-        tlPrev.addEventListener('click', () => setWindow(winStart - STEP));
+        tlPrev.addEventListener('click', () => {
+            if (fullView) setFullView(false);                                  // desde la vista completa: a la franja actual
+            else setWindow(winStart - STEP);
+        });
         tlNext.addEventListener('click', () => {
-            if (!fullView && winStart >= tlBounds().maxStart) setFullView(true);
+            if (winStart >= tlBounds().maxStart) setFullView(true);         // pasada la franja actual: vista completa
             else setWindow(winStart + STEP);
         });
-        tlFullBtn.addEventListener('click', () => setFullView(!fullView));   // al volver se recupera la franja anterior
+        tlFullBtn.addEventListener('click', () => setFullView(!fullView));   // al salir de la vista completa se va a la franja actual
         tlSplitBtn.addEventListener('click', () => setSplit(!split));
 
         tlCanvas.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') focusYear(e.clientX); });
@@ -629,7 +719,7 @@
 
         // Cerrar la tarjeta: clic fuera del cronograma interactivo o tecla Escape
         document.addEventListener('click', e => {
-            if (activeKey !== null && !e.target.closest('.tl-detail, .tl-bar, .tl-node, .tl-nav, .tl-limit, .tl-full-btn, .tl-yearbox')) setActive(null);
+            if (activeKey !== null && !e.target.closest('.tl-detail, .tl-bar, .tl-node, .tl-label, .tl-nav, .tl-limit, .tl-full-btn, .tl-yearbox, .tl-window')) setActive(null);
         });
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape' || activeKey === null) return;
@@ -661,29 +751,51 @@
     }
 
     /* ======================================================================
-     * MENÚ DE AJUSTES, NAVEGACIÓN MÓVIL Y CONTACTO
+     * AJUSTES DEL MENÚ (IDIOMA DESPLEGABLE Y MODO OSCURO), NAVEGACIÓN MÓVIL Y CONTACTO
      * ====================================================================== */
+    const langBox = document.getElementById('lang');
+    const langBtn = document.getElementById('lang-btn');
+    const langOpts = Array.from(document.querySelectorAll('.lang-opt'));
+
+    // El botón muestra la bandera del idioma actual; en la lista solo quedan los demás
+    function updateLangButton() {
+        if (!langBtn) return;
+        const cur = langOpts.find(o => o.dataset.lang === currentLang);
+        if (cur) {
+            document.getElementById('lang-btn-img').src = cur.querySelector('img').getAttribute('src');
+            const label = tr('settings.language') + ': ' + cur.getAttribute('aria-label');
+            langBtn.setAttribute('aria-label', label);
+            langBtn.title = label;
+        }
+        langOpts.forEach(o => { o.parentElement.hidden = o.dataset.lang === currentLang; });
+    }
+
+    function setLangOpen(open) {
+        if (!langBox) return;
+        langBox.classList.toggle('is-open', open);
+        langBtn.setAttribute('aria-expanded', String(open));
+    }
+
     function setupSettings() {
-        const btn = document.getElementById('settings-btn');
-        const menu = document.getElementById('settings-menu');
-        if (!btn || !menu) return;
-
-        const setOpen = open => {
-            menu.hidden = !open;
-            btn.setAttribute('aria-expanded', String(open));
-        };
-
-        btn.addEventListener('click', () => setOpen(menu.hidden));
-        document.addEventListener('click', e => {
-            if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) setOpen(false);
-        });
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); }
-        });
-
-        document.querySelectorAll('[data-lang]').forEach(b => {
-            b.addEventListener('click', () => applyLang(b.dataset.lang));
-        });
+        if (langBox) {
+            langBtn.addEventListener('click', () => {
+                const open = !langBox.classList.contains('is-open');
+                setLangOpen(open);
+                const first = langOpts.find(o => !o.parentElement.hidden);
+                if (open && first) first.focus({ preventScroll: true });
+            });
+            langOpts.forEach(o => o.addEventListener('click', () => {
+                applyLang(o.dataset.lang);
+                setLangOpen(false);
+                langBtn.focus();
+            }));
+            document.addEventListener('click', e => {
+                if (langBox.classList.contains('is-open') && !langBox.contains(e.target)) setLangOpen(false);
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && langBox.classList.contains('is-open')) { setLangOpen(false); langBtn.focus(); }
+            });
+        }
         if (darkSwitch) {
             darkSwitch.addEventListener('click', () => applyTheme(isDark() ? 'light' : 'dark'));
         }
