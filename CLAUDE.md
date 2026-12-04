@@ -43,10 +43,11 @@ Es una línea de tiempo **horizontal** que se dibuja entera en `index.js` a part
 - **Recuadro del año** (`#tl-yearbox`, fila 1 del `.tl-stage`, encima de la tarjeta): año enfocado (el que está bajo el ratón o, si no, el 2.º de la franja; en la vista completa, el actual) y, a su derecha, cuántos proyectos hay en ese año. El ratón además ilumina el año (`.tl-focus`).
 - En los extremos hay iconos (rombo = proyectos, círculo = puestos o estudios) con el nº de elementos fuera de la franja; pulsarlos salta hasta el más cercano.
 - **Desde 2020**: `start` de `timeline-data.js` es el primer año que se dibuja; lo anterior no se muestra y las barras que empiezan antes (Grado, 2016) salen cortadas por la izquierda.
-- **Unido / desglosado** (botón `#tl-split` bajo el cronograma): por defecto puestos, formación y proyectos van **sobre la línea**; si un periodo empieza mientras otro sigue activo se dibuja más fino encima (`--depth`). Desglosado, puestos (carriles 1…) y formación (más arriba) salen de la línea, cada grupo en sus carriles; los proyectos se quedan en la línea. Se tolera ~1 mes de solape (puesto que acaba el mismo mes que empieza otro). `--line-y` está registrada con `@property` para que el cambio se anime.
+- **Botones bajo el cronograma**: son de icono (la etiqueta va en `title`/`aria-label` y la pone `syncMode()`): `#tl-split` = tres líneas (desglosar) / una línea (unir, `fa-slash` girado −38,66°); `#tl-full` = `fa-expand` (ver completo) / `fa-compress` (volver a la franja actual). Iconos elegidos por el usuario (catálogo en `contenido/iconos-font-awesome.png`).
+- **Unido / desglosado** (botón `#tl-split` bajo el cronograma): por defecto puestos, formación y proyectos van **sobre la línea**; si un periodo empieza mientras otro sigue activo se dibuja más fino encima (`--depth`). Desglosado, puestos (carriles 1…) y formación (más arriba) salen de la línea, cada grupo en sus carriles y rodeado por un recuadro de su color con su letra a la izquierda (`.tl-group`: T abajo, E arriba); los proyectos se quedan en la línea. Se tolera ~1 mes de solape (puesto que acaba el mismo mes que empieza otro). `--line-y` está registrada con `@property` para que el cambio se anime.
 - La marca de "hoy" es blanca (`--tl-today`). Las etiquetas llevan el borde entero del color del tipo y empiezan por una letra: T(rabajo)/E(studio)/P(royecto) en español, W/S/P en inglés (claves `tl.key.*`).
 - Las posiciones se expresan con `calc()` relativo al ancho, así que al cambiar de franja todo se desliza (transición CSS). Panel con degradado (`--tl-panel`) y tamaños grandes controlados por `--node`, `--bar`, `--nav`, `--yr` en `.timeline`.
-- En pantallas estrechas el panel ocupa todo el ancho, la tarjeta pasa a una columna (imagen arriba) y las etiquetas de año se espacian solas (no hay scroll horizontal).
+- **Móvil (ancho ≤ 700px): versión vertical** (`renderVertical()` en `index.js`, clases `.tlv-*`; `.timeline.is-vertical` oculta la horizontal y los botones de debajo). Arriba lo más reciente (`yTop` = año siguiente al actual) y abajo `start`; 170px por año. Columna 0 = eje con los proyectos; luego columnas de puestos y de formación (las que se solapan, en columnas distintas). A la derecha, etiquetas (letra + nombre corto + fechas) unidas con líneas SVG; si se pisan, la siguiente baja. El recuadro del año (`.tlv-yearbox`, `position: sticky`) muestra el año que hay a ~40% de la altura de la pantalla y se ilumina su franja. Pulsar una etiqueta o elemento abre un `<dialog class="tl-modal">` con una copia de la tarjeta de escritorio. Se rehace al cambiar de idioma o de ancho (no al cambiar solo el alto, que en el móvil pasa al hacer scroll).
 - Campos de cada elemento y significado: ver la cabecera de `timeline-data.js`. Los textos llevan `{ es, en }`. `example: true` marca filas de ejemplo (borde discontinuo + etiqueta); **quitarlo al poner datos reales**.
 
 ### Flujo de contenido: Excel → web
@@ -93,7 +94,9 @@ Se usa [SemVer](https://semver.org/lang/es/) con tags `vX.Y.Z` sobre `main`:
 - **MINOR**: nuevas secciones, proyectos o funcionalidades.
 - **PATCH**: correcciones (erratas, bugs, ajustes de estilo).
 
-Versión actual en prod: **v0.3.1**.
+**Decisión del usuario (dic 2026):** por ahora cada release sube solo el PATCH (`0.3.x`), aunque traiga funcionalidades nuevas. El MINOR/MAJOR se sube únicamente cuando el usuario diga que hay un cambio relevante.
+
+Versión actual en prod: **v0.3.2**.
 
 ## Convenciones
 

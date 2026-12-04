@@ -5,6 +5,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-04
+
+### Cambiado
+- **Contacto** en el menú lleva el icono de agenda (`far fa-address-book`).
+- Los botones bajo el cronograma pasan a ser **botones de icono** redondos (la etiqueta sale al pasar el ratón): desglosar = tres líneas (`fa-bars`) / unir = una línea (`fa-slash` tumbado); ver cronograma completo = maximizar (`fa-expand`) / volver a la franja actual = reducir (`fa-compress`).
+- El recuadro del año pone "Proyectos" con mayúscula.
+
+### Añadido
+- **Cronograma vertical para móvil** (ancho ≤ 700px): el tiempo va de arriba (lo más reciente) abajo; al hacer scroll se recorren los años y el recuadro del año, fijo arriba, muestra el año que hay a esa altura de la pantalla (con su franja iluminada). Eje a la izquierda con los proyectos, puestos y formación en columnas y, a la derecha, una etiqueta por elemento (letra, nombre y fechas) unida con una línea. Al pulsar una etiqueta se abre un **pop-up** con la ficha completa.
+- Al desglosar, **secciones agrupadas**: un recuadro para los carriles de Trabajo (abajo) y otro para los de Formación (arriba), cada uno con su letra (T / E) a la izquierda.
+
 ## [0.3.1] - 2026-12-04
 
 ### Corregido

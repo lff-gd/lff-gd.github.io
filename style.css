@@ -643,11 +643,12 @@ a:focus-visible, button:focus-visible {
 .tl-detail.is-open { visibility: visible; transition: height .45s cubic-bezier(.4, 0, .2, 1), visibility 0s; }
 
 /* Color por tipo (puesto / proyecto / formación) y estado (en curso = azul) */
-.tl-stage [data-type="job"]     { --c: var(--job-past); }
-.tl-stage [data-type="study"]   { --c: var(--study); }
-.tl-stage [data-type="project"] { --c: var(--study); }                        /* proyecto de formación */
-.tl-stage [data-type="project"][data-scope="work"] { --c: var(--job-past); }  /* proyecto laboral */
-.tl-stage [data-type="job"][data-status="current"] { --c: var(--current); }   /* trabajo actual: azul vivo */
+/* (.tlv = versión vertical del móvil, .tl-modal = pop-up con la ficha) */
+:is(.tl-stage, .tlv, .tl-modal) [data-type="job"]     { --c: var(--job-past); }
+:is(.tl-stage, .tlv, .tl-modal) [data-type="study"]   { --c: var(--study); }
+:is(.tl-stage, .tlv, .tl-modal) [data-type="project"] { --c: var(--study); }                        /* proyecto de formación */
+:is(.tl-stage, .tlv, .tl-modal) [data-type="project"][data-scope="work"] { --c: var(--job-past); }  /* proyecto laboral */
+:is(.tl-stage, .tlv, .tl-modal) [data-type="job"][data-status="current"] { --c: var(--current); }   /* trabajo actual: azul vivo */
 
 /* Eje: se desvanece en los extremos para sugerir que el tiempo continúa */
 .tl-axis {
@@ -828,6 +829,40 @@ a:focus-visible, button:focus-visible {
 
 /* Elemento seleccionado (su tarjeta está abierta) */
 .tl-canvas .is-active { outline: 3px solid var(--text-strong); outline-offset: 4px; }
+
+/* Secciones al desglosar: un recuadro por grupo (Trabajo abajo, Formación arriba) con su letra a la izquierda */
+.tl-group {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--line-y) - var(--gd, 0px));
+    height: var(--gh, 0px);
+    border: 1px dashed color-mix(in srgb, var(--c) 60%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+    pointer-events: none;
+    transition: top .45s cubic-bezier(.4, 0, .2, 1), height .45s cubic-bezier(.4, 0, .2, 1), opacity .3s ease;
+}
+.tl-group-key {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    z-index: 5;                                        /* por encima de las barras que llegan al borde */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    border-radius: 5px;
+    background: var(--c);
+    color: var(--tl-today-on);
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: auto;
+    cursor: default;
+}
 
 /* Etiquetas con el nombre de cada elemento, encima de la línea, unidas a él con un palito de su color.
    index.js las reparte en filas (--ld = distancia desde la línea) para que no se pisen. */
@@ -1075,9 +1110,10 @@ a:focus-visible, button:focus-visible {
     100% { box-shadow: 0 0 12px 3px var(--current-glow), 0 0 0 20px transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .tl-bar[data-status="current"], .tl-node[data-status="current"] { animation: none; }
+    .tl-bar[data-status="current"], .tl-node[data-status="current"],
+    .tlv-bar[data-status="current"], .tlv-node[data-status="current"] { animation: none; }
     :root, .tl-tick, .tl-year, .tl-today, .tl-bar, .tl-node, .tl-line, .tl-focus, .tl-detail, .tl-nav, .tl-nav::after,
-    .tl-nav-half, .tl-window, .tl-label, .tl-stage, .tl-canvas, .tl-canvas .is-out, .tl-limit-shape, .flag, .theme-btn, .theme-btn i,
+    .tl-nav-half, .tl-window, .tl-label, .tl-group, .tlv-band, .tlv-year, .tl-stage, .tl-canvas, .tl-canvas .is-out, .tl-limit-shape, .flag, .theme-btn, .theme-btn i,
     .lang-menu, .lang.is-open .lang-menu, .lang-opt { transition: none; }
     .tl-card.is-shown { animation: none; }
     html { scroll-behavior: auto; }
@@ -1108,19 +1144,137 @@ a:focus-visible, button:focus-visible {
 .lg-project.is-work { background: var(--job-past); }
 .lg-current { border-radius: 50%; background: var(--current); box-shadow: 0 0 8px 2px var(--current-glow); }
 
-.tl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Botones de icono (desglosar/unir y vista completa/franja actual); la etiqueta sale al pasar el ratón */
+.tl-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .tl-full-btn {
-    padding: 9px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    padding: 0;
     border: 2px solid var(--border);
-    border-radius: 8px;
-    background: transparent;
+    border-radius: 50%;
+    background: var(--surface);
     color: var(--text-strong);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 20px;
     cursor: pointer;
     transition: background .15s, color .15s;
 }
 .tl-full-btn:hover { background: var(--btn-hover-bg); color: var(--btn-hover-text); }
+.tl-ico-line { transform: rotate(-38.66deg); }         /* "slash" tumbado = una sola línea horizontal (unir); el glifo va de esquina a esquina de un rectángulo 640×512 */
+
+/*******************************************************
+* CRONOGRAMA VERTICAL (móvil en vertical, <= 700px)
+* Arriba lo más reciente; eje a la izquierda, columnas de puestos y formación
+* y etiquetas a la derecha. Al pulsar una etiqueta se abre la ficha en un pop-up.
+*******************************************************/
+.timeline.is-vertical .tl-stage,
+.timeline.is-vertical .tl-actions { display: none; }
+
+.tlv { position: relative; }
+.tlv-yearbox {                                          /* año que hay a esa altura de la pantalla; se queda fijo arriba */
+    position: sticky;
+    top: 72px;
+    z-index: 6;
+    width: max-content;
+    margin: 0 auto 10px;
+    background: var(--surface);
+    box-shadow: 0 6px 18px var(--shadow);
+}
+.tlv-wrap { position: relative; }
+
+.tlv-band { position: absolute; left: 0; right: 0; border-radius: 8px; transition: background .25s ease; }
+.tlv-band.is-hot { background: var(--tl-focus); }
+.tlv-year {
+    position: absolute;
+    left: 0;
+    width: 46px;
+    transform: translateY(-50%);
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-strong);
+    transition: color .25s ease;
+}
+.tlv-year.is-hot { color: var(--accent); text-shadow: 0 0 12px var(--tl-hover-glow); }
+.tlv-tick { position: absolute; width: 22px; height: 3px; margin: -1.5px 0 0 -11px; background: var(--tl-line); }
+.tlv-axis { position: absolute; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--tl-line); }
+.tlv-axis.is-future {
+    background: repeating-linear-gradient(to bottom, var(--tl-line) 0, var(--tl-line) 10px, transparent 10px, transparent 18px);
+    opacity: .5;
+}
+.tlv-today { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--tl-today); opacity: .9; }
+.tlv-today .tl-today-tag { top: -11px; left: 0; transform: none; padding: 1px 10px; font-size: 12px; }
+
+.tlv-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.tlv-links line { stroke: var(--c); stroke-width: 2; opacity: .6; }
+
+.tlv-bar {
+    position: absolute;
+    width: 12px;
+    margin-left: -6px;
+    padding: 0;
+    border-radius: 6px;
+    background: var(--c);
+    cursor: pointer;
+}
+.tlv-bar.is-clipped {                                    /* empieza antes del primer año: se desvanece por abajo */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+.tlv-bar[data-status="current"] { animation: tl-glow 2.6s ease-in-out infinite; }
+.tlv-node {
+    position: absolute;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    padding: 0;
+    border: 3px solid var(--tl-ring);
+    border-radius: 50%;
+    background: var(--c);
+    cursor: pointer;
+}
+.tlv-node.is-end { z-index: 1; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-width: 2px; }
+.tlv-node.is-diamond { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 4px; transform: rotate(45deg); }
+.tlv-node[data-status="current"] { animation: tl-pulse 2s ease-out infinite; }
+
+.tlv-label {
+    position: absolute;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 10px 6px 6px;
+    border: 2px solid var(--c);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-strong);
+    text-align: left;
+    cursor: pointer;
+}
+.tlv-label[data-status="current"] { box-shadow: 0 0 10px 1px var(--current-glow-soft); }
+.tlv-label .tl-label-key { margin-top: 1px; }
+.tlv-label-text { min-width: 0; }
+.tlv-label-name { display: block; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.tlv-label-period { display: block; margin-top: 2px; font-size: 12px; color: var(--text); }
+.tlv-label:focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
+
+/* Pop-up con la ficha */
+.tl-modal {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: auto;
+}
+.tl-modal::backdrop { background: rgba(0, 0, 0, 0.7); }
+.tl-modal .tl-card { margin: 0; }
+.tl-modal .tl-card::after { display: none; }                  /* sin la flecha que apunta a la línea */
 
 /*******************************************************
 * RESUMEN EN TEXTO (bajo el cronograma)
