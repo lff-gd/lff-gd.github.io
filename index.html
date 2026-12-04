@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" data-theme="dark">
 <head>
     <meta charset="utf-8">
@@ -23,7 +23,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
-    <link rel="stylesheet" href="style.css" />
+    <!-- ?v=X.Y.Z: subirla en cada release para que los navegadores no mezclen el HTML nuevo con CSS/JS viejos de su cache -->
+    <link rel="stylesheet" href="style.css?v=0.3.1" />
 
     <!-- Datos estructurados (schema.org) para buscadores y herramientas de selección. Mantener al día con la experiencia. -->
     <script type="application/ld+json">
@@ -74,14 +75,14 @@
                 <!-- Idioma: el botón muestra la bandera del idioma actual y despliega los demás. index.js oculta el actual de la lista -->
                 <div class="lang" id="lang">
                     <button type="button" class="lang-btn" id="lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu">
-                        <span class="flag"><img id="lang-btn-img" src="img/flag-es.svg" alt="" width="32" height="32"></span>
+                        <span class="flag"><img id="lang-btn-img" src="img/flag-es.png" alt="" width="32" height="32"></span>
                     </button>
                     <ul class="lang-menu" id="lang-menu">
                         <li><button type="button" class="lang-opt" data-lang="es" lang="es" aria-label="Español" title="Español">
-                            <span class="flag"><img src="img/flag-es.svg" alt="" width="32" height="32"></span>
+                            <span class="flag"><img src="img/flag-es.png" alt="" width="32" height="32"></span>
                         </button></li>
                         <li><button type="button" class="lang-opt" data-lang="en" lang="en" aria-label="English" title="English">
-                            <span class="flag"><img src="img/flag-us.svg" alt="" width="32" height="32"></span>
+                            <span class="flag"><img src="img/flag-us.png" alt="" width="32" height="32"></span>
                         </button></li>
                     </ul>
                 </div>
@@ -379,8 +380,8 @@
     <!-- EndPage -->
     <div class="endpage"></div>
 
-    <script src="translations.js"></script>
-    <script src="timeline-data.js"></script>
-    <script src="index.js"></script>
+    <script src="translations.js?v=0.3.1"></script>
+    <script src="timeline-data.js?v=0.3.1"></script>
+    <script src="index.js?v=0.3.1"></script>
 </body>
 </html>

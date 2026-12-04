@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+
+### Corregido
+- La web publicada podía verse rota (HTML nuevo con el CSS/JS viejos que el navegador tenía en caché). Ahora `style.css` y los `.js` se cargan con `?v=0.3.1`, que se sube en cada release.
+
+### Cambiado
+- Banderas nuevas en el selector de idioma (`img/flag-es.png` con escudo y `img/flag-us.png`); se quitan las SVG anteriores.
+
 ## [0.3.0] - 2026-12-04
 
 ### Añadido

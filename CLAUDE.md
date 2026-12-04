@@ -17,7 +17,7 @@ Muestra los proyectos de videojuegos en los que ha participado (rol, equipo, mot
 |---|---|
 | `index.html` | Página única con tres zonas: **Experiencia y formación** (cronograma + resumen en texto), **Proyectos** (subsecciones *Videojuegos* y *Software*) y la ventana de **Contacto** (`<dialog>`). Los ajustes van **dentro del menú principal** (`.nav-tools`): engranaje decorativo, botón de idioma (`#lang-btn`: bandera actual; despliega con animación, en vertical y justo debajo, la columna `#lang-menu` con las banderas de los demás idiomas, sin texto). Una línea vertical (`.nav-tools::before`) los separa de los enlaces y pulsador luna/sol para el modo oscuro/claro (la animación la hace el CSS según `data-theme`; sin textos). El cambio de tema dura ~1 s: los colores que cambian entre temas están registrados con `@property` al principio de `style.css` (si se añade uno nuevo, registrarlo y añadirlo a su `transition`). Es la fuente de verdad del texto en español. |
 | `timeline-data.js` | Datos del cronograma de experiencia (puestos, formación y proyectos con fechas), con textos en ES y EN. |
-| `img/` | Imágenes de la web: logos de las tarjetas del cronograma (`hi-iberia.jpg`, `telefonica.jpg`, `uam.jpg`, `ucm.jpg`, `smoki-tanuki.jpg`), banderas del selector de idioma (`flag-es.svg`, `flag-us.svg`) y `placeholder.svg` (imagen provisional si un elemento no tiene `image`). |
+| `img/` | Imágenes de la web: logos de las tarjetas del cronograma (`hi-iberia.jpg`, `telefonica.jpg`, `uam.jpg`, `ucm.jpg`, `smoki-tanuki.jpg`), banderas del selector de idioma (`flag-es.png`, `flag-us.png`: recortes cuadrados de 160 px de las banderas que dio el usuario) y `placeholder.svg` (imagen provisional si un elemento no tiene `image`). |
 | `contenido/contenido.xlsx` | Documento de trabajo del usuario (en `.gitignore`, **no se publica**). Ver "Flujo de contenido". |
 | `translations.js` | Textos en **inglés** (`window.TRANSLATIONS.en`). Cada clave coincide con un `data-i18n="clave"` del HTML. Si falta una clave se muestra el español. |
 | `style.css` | Estilos. Toda la paleta y la fuente están en variables CSS al principio (`:root` = oscuro, `:root[data-theme="light"]` = claro). |
@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File serve.ps1
 2. Probar en local en **escritorio y móvil** (ancho ~375px) antes de dar algo por bueno.
 3. Anotar los cambios en `CHANGELOG.md`, en la sección `[Unreleased]`.
 4. Cuando staging esté listo para publicarse, se hace una **release**:
-   - Mover `[Unreleased]` a una versión nueva con fecha en `CHANGELOG.md` y hacer commit en staging.
+   - Mover `[Unreleased]` a una versión nueva con fecha en `CHANGELOG.md`, **subir el `?v=X.Y.Z` de `style.css` y de los `.js` en `index.html`** y hacer commit en staging. (GitHub Pages deja guardar los ficheros 10 minutos en la caché del navegador; sin cambiar la versión, quien ya hubiera entrado vería el HTML nuevo con el CSS/JS viejos y la página rota, como pasó con la v0.3.0.)
    - `git switch main && git merge --no-ff staging -m "Release vX.Y.Z"`
    - `git tag -a vX.Y.Z -m "vX.Y.Z"`
    - `git push origin main staging --tags`
@@ -93,7 +93,7 @@ Se usa [SemVer](https://semver.org/lang/es/) con tags `vX.Y.Z` sobre `main`:
 - **MINOR**: nuevas secciones, proyectos o funcionalidades.
 - **PATCH**: correcciones (erratas, bugs, ajustes de estilo).
 
-Versión actual en prod: **v0.3.0**.
+Versión actual en prod: **v0.3.1**.
 
 ## Convenciones
 
