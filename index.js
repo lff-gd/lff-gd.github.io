@@ -1,5 +1,5 @@
 /*
- * Lógica de la página: idioma (ES/EN), modo oscuro, menú de ajustes, ventana de contacto,
+ * Lógica de la página: idioma (ES/EN), modo oscuro, menú de ajustes, sección de contacto,
  * cronograma de experiencia y botones "Saber más". Sin dependencias.
  */
 (function () {
@@ -478,16 +478,22 @@
 
         // Barras y nodos
         const anchors = [];
+        // Como en horizontal: si un periodo acaba (~1 mes) donde empieza otro de su misma columna,
+        // su nodo de fin es un aro alrededor del nodo de inicio del siguiente
+        const col = e => cols[e.key] || 1;
+        const mergeOf = e => e.x2 === null ? null : tlEntries.find(o => o !== e && o.x2 !== null
+            && col(o) === col(e) && Math.abs(o.x1 - e.x2) <= 0.1 && o.x1 >= e.x1);
         tlEntries.forEach(e => {
             const last = e.x2 === null ? e.x1 : e.x2;
             if (last < yBot || e.x1 > yTop) return;
             if (e.x2 !== null) {
-                const x = CX(cols[e.key] || 1);
-                const top = Y(Math.min(e.x2, yTop)), bottom = Y(Math.max(e.x1, yBot));
+                const x = CX(col(e));
+                const next = mergeOf(e);
+                const top = Y(Math.min(next ? next.x1 : e.x2, yTop)), bottom = Y(Math.max(e.x1, yBot));
                 const bar = add(btn('tlv-bar' + (e.x1 < yBot ? ' is-clipped' : ''), e), { left: x + 'px', top: top + 'px', height: (bottom - top) + 'px' });
                 bar.style.setProperty('--h', (bottom - top) + 'px');
-                add(btn('tlv-node is-end', e), { left: x + 'px', top: top + 'px' });
-                if (e.x1 >= yBot) add(btn('tlv-node', e), { left: x + 'px', top: bottom + 'px' });
+                add(btn('tlv-node is-end' + (next ? ' is-ring' : ''), e), { left: x + 'px', top: top + 'px' });
+                if (e.x1 >= yBot) add(btn('tlv-node is-start', e), { left: x + 'px', top: bottom + 'px' });
                 anchors.push({ e, x, y: top });
             } else {
                 add(btn('tlv-node is-diamond', e), { left: CX(0) + 'px', top: Y(e.x1) + 'px' });
@@ -727,22 +733,31 @@
         const maxRows = narrow ? 3 : 4;
         const rank = e => (e.x2 !== null && e.endNode.dataset.status === 'current') ? 0
             : ({ job: 1, study: 2, project: 3 })[e.type] || 3;
-        const rowsUsed = [];                                   // por fila, tramos [x, x + ancho] ocupados
-        const placed = [];
-        tlEntries
-            .map(e => ({ e, ax: padx + (Math.max(e.x1, from) - from) / span * (W - 2 * padx), w: e.label.offsetWidth }))
-            .sort((a, b) => rank(a.e) - rank(b.e) || a.ax - b.ax)
-            .forEach(p => {
-                if (!p.e.vis) { out(p.e.label, true); return; }
-                const x = Math.max(Math.min(p.ax - 8, W - 36 - p.w), 0);     // fuera del desvanecido de los bordes
-                const free = r => (rowsUsed[r] || []).every(([a, b]) => x + p.w + 8 <= a || x >= b + 8);
-                let r = 0;
-                while (r < maxRows && !free(r)) r++;
-                if (r >= maxRows) { out(p.e.label, true); return; }
-                (rowsUsed[r] = rowsUsed[r] || []).push([x, x + p.w]);
-                placed.push({ e: p.e, x, r, pole: p.ax - x });
-            });
-        const rows = rowsUsed.length;
+        // Reparte las etiquetas de una vista (desde f0, s años): devuelve las colocadas y las filas usadas
+        const pack = (f0, s) => {
+            const rowsUsed = [];                               // por fila, tramos [x, x + ancho] ocupados
+            const placed = [];
+            tlEntries
+                .map(e => ({ e, ax: padx + (Math.max(e.x1, f0) - f0) / s * (W - 2 * padx), w: e.label.offsetWidth }))
+                .sort((a, b) => rank(a.e) - rank(b.e) || a.ax - b.ax)
+                .forEach(p => {
+                    const last = p.e.x2 === null ? p.e.x1 : p.e.x2;
+                    if (last < f0 || p.e.x1 > f0 + s) return;
+                    const x = Math.max(Math.min(p.ax - 8, W - 36 - p.w), 0);     // fuera del desvanecido de los bordes
+                    const free = r => (rowsUsed[r] || []).every(([a, b]) => x + p.w + 8 <= a || x >= b + 8);
+                    let r = 0;
+                    while (r < maxRows && !free(r)) r++;
+                    if (r >= maxRows) return;
+                    (rowsUsed[r] = rowsUsed[r] || []).push([x, x + p.w]);
+                    placed.push({ e: p.e, x, r, pole: p.ax - x });
+                });
+            return { placed, rows: rowsUsed.length };
+        };
+        const cur = pack(from, span);
+        const placed = cur.placed;
+        tlEntries.forEach(e => { if (!placed.some(p => p.e === e)) out(e.label, true); });
+        // Alto mínimo = el de la vista completa, para que el panel no encoja al pasar a una franja
+        const rows = Math.max(cur.rows, fullView ? 0 : pack(T_START, T_END - T_START + 1).rows);
         const laneH = node + 14;
         const extra = split ? 12 : 0;                          // aire para el recuadro de la sección superior
         placed.forEach(({ e, x, r, pole }) => {
@@ -1048,19 +1063,28 @@
     }
 
     function setupContact() {
-        const dialog = document.getElementById('contact-dialog');
+        // Contacto se abre como una sección del menú: el bloque se ensancha (empuja los enlaces a la
+        // izquierda) y baja el panel. --cw = ancho del botón cerrado, para que la animación empiece ahí.
+        const box = document.getElementById('contact');
         const openBtn = document.getElementById('contact-open');
         const closeBtn = document.getElementById('contact-close');
-        if (!dialog || !openBtn) return;
+        if (!box || !openBtn) return;
 
-        openBtn.addEventListener('click', () => {
-            document.getElementById('nav').classList.remove('open');
-            if (typeof dialog.showModal === 'function') dialog.showModal();
-            else dialog.setAttribute('open', '');
-        });
-        closeBtn.addEventListener('click', () => dialog.close());
-        // Clic fuera del contenido (en el fondo oscuro) = cerrar
-        dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+        const isOpen = () => box.classList.contains('is-open');
+        const syncWidth = () => box.style.setProperty('--cw', openBtn.offsetWidth + 'px');
+        syncWidth();
+        if ('ResizeObserver' in window) new ResizeObserver(syncWidth).observe(openBtn);   // idioma, fuentes
+        const setOpen = (open, focusBtn) => {
+            if (open === isOpen()) return;
+            box.classList.toggle('is-open', open);
+            openBtn.setAttribute('aria-expanded', String(open));
+            if (open) setTimeout(() => { if (isOpen()) closeBtn.focus({ preventScroll: true }); }, 350);
+            else if (focusBtn) openBtn.focus({ preventScroll: true });
+        };
+        openBtn.addEventListener('click', () => setOpen(!isOpen()));
+        closeBtn.addEventListener('click', () => setOpen(false, true));
+        document.addEventListener('click', e => { if (isOpen() && !box.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) setOpen(false, true); });
     }
 
     /* ======================================================================
