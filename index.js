@@ -33,7 +33,11 @@
         'tl.example': 'Ejemplo',
         'tl.close': 'Cerrar',
         'tl.full': 'Ver cronograma completo',
-        'tl.window': 'Ver por franjas de 4 años',
+        'tl.window': 'Volver a la franja actual',
+        'tl.yb.projects': 'Proyectos',  // recuadro del año (con mayúscula)
+        'tl.yb.project1': 'Proyecto',
+        'tl.group.job': 'Trabajo',      // secciones al desglosar
+        'tl.group.study': 'Formación',
         'tl.band': 'Ver esta franja de 4 años',
         'tl.projects': 'proyectos',
         'tl.project1': 'proyecto',
@@ -131,6 +135,8 @@
     let tlAxis = null;                 // elementos del eje (línea, años, hoy...)
     let tlYearBox = null;              // recuadro superior: año enfocado y nº de proyectos
     let limitBoxes = null;             // contenedores de los iconos de los extremos
+    let tlGroups = null;               // secciones "Trabajo" y "Formación" (solo al desglosar)
+    let groupLanes = {};               // carriles [primero, último] de cada sección
     let limitSig = '';                 // para no reconstruir los iconos si no han cambiado
     let activeKey = null;              // elemento abierto (se conserva al cambiar de idioma)
     let hotYear = null;                // año bajo el ratón
@@ -341,6 +347,7 @@
             card.append(media, body, closeBtn);
             tlDetail.appendChild(card);
             entry.card = card;
+            Object.assign(entry, { item, status, scope, title, periodText });   // para la versión vertical (móvil)
             tlEntries.push(entry);
         });
 
@@ -354,10 +361,212 @@
         limitBoxes = { '-1': mk('div', 'tl-limit tl-limit-left'), '1': mk('div', 'tl-limit tl-limit-right') };
         tlCanvas.append(limitBoxes['-1'], limitBoxes['1']);
 
+        // Secciones al desglosar: un recuadro por grupo (trabajo abajo, formación arriba) con su letra a la izquierda
+        tlGroups = {};
+        ['job', 'study'].forEach(type => {
+            const g = mk('div', 'tl-group is-out');
+            g.dataset.type = type;
+            const key = mk('span', 'tl-group-key', tr('tl.key.' + type));
+            key.title = tr('tl.group.' + type);
+            g.appendChild(key);
+            tlCanvas.insertBefore(g, tlCanvas.firstChild);                  // debajo del eje
+            tlGroups[type] = g;
+        });
+
         syncMode();
         positionAll();
         const open = tlEntries.find(e => e.key === activeKey);
         setActive(open && open.vis ? activeKey : null);
+        renderVertical();
+    }
+
+    /* ======================================================================
+     * CRONOGRAMA VERTICAL (móvil en vertical, ancho <= 700px)
+     *  - El tiempo va de arriba (lo más reciente) abajo (lo más antiguo); al hacer scroll se avanza por los años
+     *    y el recuadro del año, fijo arriba, muestra el año que hay a esa altura de la pantalla.
+     *  - Eje a la izquierda (proyectos sobre él), puestos y formación en columnas a su derecha y, más a la
+     *    derecha, una etiqueta por elemento unida a él con una línea. Al pulsar una etiqueta (o el elemento)
+     *    se abre un pop-up con la ficha completa (la misma tarjeta que en escritorio).
+     * ====================================================================== */
+    const vMQ = window.matchMedia('(max-width: 700px)');
+    const tlRoot = document.getElementById('timeline');
+    let tlV = null;                    // contenedor de la versión vertical
+    let vState = null;                 // datos para actualizar el año al hacer scroll
+    let tlModal = null;                // <dialog> con la ficha
+
+    function renderVertical() {
+        if (!tlRoot) return;
+        const on = vMQ.matches;
+        tlRoot.classList.toggle('is-vertical', on);
+        if (!on) { if (tlV) tlV.textContent = ''; vState = null; return; }
+        if (!tlV) { tlV = mk('div', 'tlv'); tlRoot.insertBefore(tlV, tlRoot.querySelector('.tl-foot')); }
+        tlV.textContent = '';
+
+        const nowFrac = nowFraction();
+        const yTop = new Date().getFullYear() + 1;          // arriba: el año siguiente al actual
+        const yBot = T_START;                               // abajo: el primer año del cronograma
+        const PX = 170, PT = 26, PB = 26;                   // píxeles por año y márgenes
+        const Y = f => PT + (yTop - f) * PX;
+        const CX = c => 62 + c * 26;                        // columna 0 = eje (proyectos); luego puestos y formación
+
+        // Columnas: puestos (desde la 1) y después formación; dos periodos que se solapan van en columnas distintas
+        const cols = {};
+        let next = 1;
+        ['job', 'study'].forEach(type => {
+            const ends = [];
+            tlEntries.filter(e => e.x2 !== null && e.type === type).sort((a, b) => a.x1 - b.x1).forEach(e => {
+                let l = 0;
+                while (ends[l] !== undefined && ends[l] - e.x1 > 0.1) l++;
+                ends[l] = e.x2;
+                cols[e.key] = next + l;
+            });
+            next += ends.length;
+        });
+        const labelX = CX(Math.max(next - 1, 0)) + 30;
+
+        // Recuadro del año (fijo arriba al hacer scroll)
+        const yb = mk('div', 'tl-yearbox tlv-yearbox');
+        yb._year = mk('span', 'tl-yearbox-year');
+        yb._count = mk('span', 'tl-limit-btn is-project tl-yearbox-count');
+        yb._count.setAttribute('aria-hidden', 'true');
+        yb._num = mk('span', 'tl-limit-num');
+        yb._count.append(mk('span', 'tl-limit-shape'), yb._num);
+        yb._txt = mk('span', 'tl-yearbox-txt');
+        yb.append(yb._year, yb._count, yb._txt);
+
+        const wrap = mk('div', 'tlv-wrap');
+        tlV.append(yb, wrap);
+        const add = (el, css) => { Object.assign(el.style, css); wrap.appendChild(el); return el; };
+
+        // Franjas de año, divisiones y etiquetas de año
+        const bands = [];
+        for (let y = yBot; y < yTop; y++) {
+            const band = add(mk('div', 'tlv-band'), { top: Y(y + 1) + 'px', height: PX + 'px' });
+            band._y = y;
+            band._label = add(mk('div', 'tlv-year', String(y)), { top: (Y(y + 1) + PX / 2) + 'px' });
+            bands.push(band);
+        }
+        for (let y = yBot; y <= yTop; y++) add(mk('div', 'tlv-tick'), { top: Y(y) + 'px', left: CX(0) + 'px' });
+
+        // Eje: pasado continuo, futuro discontinuo; línea de "hoy"
+        add(mk('div', 'tlv-axis'), { left: CX(0) + 'px', top: Y(nowFrac) + 'px', height: (Y(yBot) - Y(nowFrac)) + 'px' });
+        add(mk('div', 'tlv-axis is-future'), { left: CX(0) + 'px', top: Y(yTop) + 'px', height: (Y(nowFrac) - Y(yTop)) + 'px' });
+        const today = add(mk('div', 'tlv-today'), { top: Y(nowFrac) + 'px' });
+        today.appendChild(mk('span', 'tl-today-tag', tr('tl.today')));
+
+        // Líneas de unión (SVG por debajo de etiquetas y elementos)
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('class', 'tlv-links');
+        svg.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(svg);
+
+        const open = e => openTlModal(e);
+        const mark = (el, e) => {
+            el.dataset.type = e.type; el.dataset.status = e.status;
+            if (e.scope) el.dataset.scope = e.scope;
+            return el;
+        };
+        const btn = (cls, e) => {
+            const b = mark(mk('button', cls), e);
+            b.type = 'button';
+            b.tabIndex = -1;                                 // con el teclado se usan las etiquetas
+            b.setAttribute('aria-hidden', 'true');
+            b.addEventListener('click', () => open(e));
+            return b;
+        };
+
+        // Barras y nodos
+        const anchors = [];
+        tlEntries.forEach(e => {
+            const last = e.x2 === null ? e.x1 : e.x2;
+            if (last < yBot || e.x1 > yTop) return;
+            if (e.x2 !== null) {
+                const x = CX(cols[e.key] || 1);
+                const top = Y(Math.min(e.x2, yTop)), bottom = Y(Math.max(e.x1, yBot));
+                const bar = add(btn('tlv-bar' + (e.x1 < yBot ? ' is-clipped' : ''), e), { left: x + 'px', top: top + 'px', height: (bottom - top) + 'px' });
+                bar.style.setProperty('--h', (bottom - top) + 'px');
+                add(btn('tlv-node is-end', e), { left: x + 'px', top: top + 'px' });
+                if (e.x1 >= yBot) add(btn('tlv-node', e), { left: x + 'px', top: bottom + 'px' });
+                anchors.push({ e, x, y: top });
+            } else {
+                add(btn('tlv-node is-diamond', e), { left: CX(0) + 'px', top: Y(e.x1) + 'px' });
+                anchors.push({ e, x: CX(0), y: Y(e.x1) });
+            }
+        });
+
+        // Etiquetas a la derecha, en el orden en que aparecen; si se pisan, la siguiente baja
+        anchors.sort((a, b) => a.y - b.y);
+        let prevBottom = -Infinity;
+        anchors.forEach(a => {
+            const e = a.e;
+            const lab = mark(mk('button', 'tlv-label'), e);
+            lab.type = 'button';
+            lab.setAttribute('aria-haspopup', 'dialog');
+            lab.setAttribute('aria-label', e.title + ', ' + e.periodText);
+            lab.appendChild(mk('span', 'tl-label-key', tr('tl.key.' + e.type)));
+            const txt = mk('span', 'tlv-label-text');
+            txt.append(mk('span', 'tlv-label-name', loc(e.item.short) || e.title), mk('span', 'tlv-label-period', e.periodText));
+            lab.appendChild(txt);
+            lab.addEventListener('click', () => open(e));
+            wrap.appendChild(lab);
+            lab.style.left = labelX + 'px';
+            const h = lab.offsetHeight;
+            const top = Math.max(a.y - h / 2, prevBottom + 8);
+            lab.style.top = top + 'px';
+            prevBottom = top + h;
+
+            const line = mark(document.createElementNS(NS, 'line'), e);
+            line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+            line.setAttribute('x2', labelX); line.setAttribute('y2', top + h / 2);
+            svg.appendChild(line);
+        });
+
+        const H = Math.max(Y(yBot) + PB, prevBottom + 16);
+        wrap.style.height = H + 'px';
+        svg.setAttribute('viewBox', '0 0 ' + wrap.clientWidth + ' ' + H);
+        svg.setAttribute('width', wrap.clientWidth);
+        svg.setAttribute('height', H);
+
+        vState = { wrap, yb, bands, yTop, yBot, PX, PT, year: null };
+        updateVerticalYear();
+    }
+
+    // Año que hay a ~40% de la altura de la pantalla: se ilumina su franja y se muestra arriba con sus proyectos
+    function updateVerticalYear() {
+        if (!vState) return;
+        const r = vState.wrap.getBoundingClientRect();
+        const probe = window.innerHeight * 0.4 - r.top;
+        const f = vState.yTop - (probe - vState.PT) / vState.PX;
+        const y = Math.min(Math.max(Math.floor(f), vState.yBot), vState.yTop - 1);
+        if (y === vState.year) return;
+        vState.year = y;
+        vState.bands.forEach(b => { const on = b._y === y; b.classList.toggle('is-hot', on); b._label.classList.toggle('is-hot', on); });
+        const n = tlEntries.filter(e => e.type === 'project' && e.x1 < y + 1 && (e.x2 === null ? e.x1 : e.x2) >= y).length;
+        const yb = vState.yb;
+        yb._year.textContent = String(y);
+        yb._num.textContent = String(n);
+        yb._count.classList.toggle('is-zero', n === 0);
+        yb._txt.textContent = tr(n === 1 ? 'tl.yb.project1' : 'tl.yb.projects');
+        yb.classList.toggle('is-zero', n === 0);
+    }
+
+    // Pop-up con la ficha del elemento (copia de la tarjeta de escritorio)
+    function openTlModal(entry) {
+        if (!tlModal) {
+            tlModal = document.createElement('dialog');
+            tlModal.className = 'tl-modal';
+            tlModal.addEventListener('click', e => { if (e.target === tlModal) tlModal.close(); });   // clic en el fondo
+            document.body.appendChild(tlModal);
+        }
+        tlModal.textContent = '';
+        const card = entry.card.cloneNode(true);
+        card.removeAttribute('id');
+        card.classList.add('is-shown');
+        card.querySelector('.tl-close').addEventListener('click', () => tlModal.close());
+        tlModal.appendChild(card);
+        tlModal.setAttribute('aria-label', entry.title);
+        if (typeof tlModal.showModal === 'function') tlModal.showModal(); else tlModal.setAttribute('open', '');
     }
 
     // Carriles verticales. Se tolera ~1 mes de solape (un puesto que acaba el mismo mes en que empieza el siguiente).
@@ -383,6 +592,7 @@
             });
         } else {
             let base = 1;
+            groupLanes = {};
             ['job', 'study'].forEach(type => {
                 const laneEnd = [];
                 ranged.filter(e => e.type === type).forEach(e => {
@@ -391,6 +601,7 @@
                     laneEnd[l] = e.x2;
                     setLane(e, base + l, 0);
                 });
+                if (laneEnd.length) groupLanes[type] = [base, base + laneEnd.length - 1];
                 base += laneEnd.length;
             });
             ranged.filter(e => e.type !== 'job' && e.type !== 'study').forEach(e => setLane(e, 0, 0));
@@ -533,9 +744,10 @@
             });
         const rows = rowsUsed.length;
         const laneH = node + 14;
+        const extra = split ? 12 : 0;                          // aire para el recuadro de la sección superior
         placed.forEach(({ e, x, r, pole }) => {
             const lab = e.label;
-            const d = maxLane * laneH + node / 2 + 8 + (r + 1) * rowH;      // distancia de la línea a la parte de arriba de la etiqueta
+            const d = maxLane * laneH + node / 2 + 8 + extra + (r + 1) * rowH;      // distancia de la línea a la parte de arriba de la etiqueta
             const poleH = d - lab.offsetHeight - (e.lane * laneH + node / 2) + 2;
             lab.style.left = x + 'px';
             lab.style.setProperty('--ld', d + 'px');
@@ -546,9 +758,20 @@
         });
 
         // Altura del lienzo: franja de "hoy", filas de etiquetas, carriles superiores, línea y años
-        const topZone = 34 + rows * rowH + 8;
+        const topZone = 34 + rows * rowH + 8 + extra;
         const lineY = topZone + maxLane * laneH + node / 2;
         tlStage.style.setProperty('--line-y', lineY + 'px');
+
+        // Secciones "Trabajo" / "Formación": rodean los carriles de cada grupo (solo al desglosar)
+        if (tlGroups) ['job', 'study'].forEach(type => {
+            const g = tlGroups[type], gl = groupLanes[type];
+            const show = split && !!gl;
+            out(g, !show);
+            if (!show) return;
+            const half = node / 2 + 6;
+            g.style.setProperty('--gd', (gl[1] * laneH + half) + 'px');                     // de la línea al borde de arriba
+            g.style.setProperty('--gh', ((gl[1] - gl[0]) * laneH + 2 * half) + 'px');
+        });
         tlCanvas.style.height = (lineY + 70) + 'px';
 
         setDetailHeight();
@@ -571,7 +794,7 @@
         tlYearBox._num.textContent = String(n);
         tlYearBox._count.classList.toggle('is-zero', n === 0);
         tlYearBox._count.setAttribute('aria-hidden', 'true');
-        tlYearBox._txt.textContent = tr(n === 1 ? 'tl.project1' : 'tl.projects');
+        tlYearBox._txt.textContent = tr(n === 1 ? 'tl.yb.project1' : 'tl.yb.projects');
         tlYearBox.classList.toggle('is-zero', n === 0);
     }
 
@@ -644,14 +867,15 @@
 
     function syncMode() {
         if (tlStage) tlStage.classList.toggle('is-full', fullView);
-        if (tlSplitBtn) {
-            tlSplitBtn.textContent = tr(split ? 'tl.merge' : 'tl.split');
-            tlSplitBtn.setAttribute('aria-pressed', String(split));
-        }
-        if (tlFullBtn) {
-            tlFullBtn.textContent = tr(fullView ? 'tl.window' : 'tl.full');
-            tlFullBtn.setAttribute('aria-pressed', String(fullView));
-        }
+        // Botones de icono: el icono muestra la acción que hará el botón y la etiqueta sale al pasar el ratón
+        const iconBtn = (btn, icon, label) => {
+            if (!btn) return;
+            btn.innerHTML = '<i class="fas ' + icon + '" aria-hidden="true"></i>';
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        };
+        iconBtn(tlSplitBtn, split ? 'fa-slash tl-ico-line' : 'fa-bars', tr(split ? 'tl.merge' : 'tl.split'));
+        iconBtn(tlFullBtn, fullView ? 'fa-compress' : 'fa-expand', tr(fullView ? 'tl.window' : 'tl.full'));
     }
 
     // Botón circular. El recorrido es: franja más antigua … franja actual → vista completa.
@@ -713,6 +937,15 @@
         });
         tlFullBtn.addEventListener('click', () => setFullView(!fullView));   // al salir de la vista completa se va a la franja actual
         tlSplitBtn.addEventListener('click', () => setSplit(!split));
+
+        // Versión vertical: se activa/desactiva al cruzar los 700px y el año sigue al scroll
+        vMQ.addEventListener('change', () => { renderVertical(); positionAll(); });
+        let vTick = false;
+        window.addEventListener('scroll', () => {
+            if (!vState || vTick) return;
+            vTick = true;
+            requestAnimationFrame(() => { vTick = false; updateVerticalYear(); });
+        }, { passive: true });
 
         tlCanvas.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') focusYear(e.clientX); });
         tlCanvas.addEventListener('pointerleave', () => focusYear(null));
@@ -865,9 +1098,15 @@
 
     // Recolocar el cronograma cuando cambie el ancho o terminen de cargar las fuentes (cambian las alturas)
     let resizeTimer;
+    let lastWidth = window.innerWidth;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(positionAll, 120);
+        // En el móvil la barra del navegador cambia el alto al hacer scroll: la versión vertical solo se rehace si cambia el ancho
+        resizeTimer = setTimeout(() => {
+            positionAll();
+            if (vMQ.matches && window.innerWidth !== lastWidth) renderVertical();
+            lastWidth = window.innerWidth;
+        }, 120);
     });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { positionAll(); if (vMQ.matches) renderVertical(); });
 })();

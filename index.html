@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
     <!-- ?v=X.Y.Z: subirla en cada release para que los navegadores no mezclen el HTML nuevo con CSS/JS viejos de su cache -->
-    <link rel="stylesheet" href="style.css?v=0.3.1" />
+    <link rel="stylesheet" href="style.css?v=0.3.2" />
 
     <!-- Datos estructurados (schema.org) para buscadores y herramientas de selección. Mantener al día con la experiencia. -->
     <script type="application/ld+json">
@@ -66,7 +66,7 @@
         <nav class="navbar" id="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.main">
             <a href="#experiencia" data-i18n="nav.experience">Experiencia y formación</a>
             <a href="#proyectos" data-i18n="nav.projects">Proyectos</a>
-            <button type="button" class="nav-link" id="contact-open" aria-haspopup="dialog" data-i18n="nav.contact">Contacto</button>
+            <button type="button" class="nav-link" id="contact-open" aria-haspopup="dialog"><i class="far fa-address-book" aria-hidden="true"></i> <span data-i18n="nav.contact">Contacto</span></button>
 
             <!-- Ajustes: engranaje (decorativo) + idioma + modo oscuro, dentro del propio menú -->
             <div class="nav-tools" role="group" aria-label="Ajustes" data-i18n-attr="aria-label:nav.settings">
@@ -136,10 +136,11 @@
                         <li id="lg-project-work"><span class="lg lg-project is-work"></span> <span data-i18n="tl.legend.projectWork">Proyecto laboral</span></li>
                         <li><span class="lg lg-project"></span> <span data-i18n="tl.legend.project">Proyecto de formación</span></li>
                     </ul>
-                    <!-- El texto de los botones lo pone index.js (franjas de 4 años / vista completa; unir / desglosar) -->
+                    <!-- Botones de icono; index.js pone el icono y la etiqueta según el estado:
+                         desglosar (tres líneas) / unir (una línea) y vista completa (maximizar) / franja actual (reducir) -->
                     <div class="tl-actions">
-                        <button type="button" class="tl-full-btn" id="tl-split" aria-pressed="false">Desglosar puestos y formación</button>
-                        <button type="button" class="tl-full-btn" id="tl-full" aria-pressed="false">Ver cronograma completo</button>
+                        <button type="button" class="tl-full-btn" id="tl-split" aria-label="Desglosar puestos y formación"><i class="fas fa-bars" aria-hidden="true"></i></button>
+                        <button type="button" class="tl-full-btn" id="tl-full" aria-label="Volver a la franja actual"><i class="fas fa-compress" aria-hidden="true"></i></button>
                     </div>
                 </div>
                 <noscript><p class="section-intro">Activa JavaScript para ver el cronograma.</p></noscript>
@@ -380,8 +381,8 @@
     <!-- EndPage -->
     <div class="endpage"></div>
 
-    <script src="translations.js?v=0.3.1"></script>
-    <script src="timeline-data.js?v=0.3.1"></script>
-    <script src="index.js?v=0.3.1"></script>
+    <script src="translations.js?v=0.3.2"></script>
+    <script src="timeline-data.js?v=0.3.2"></script>
+    <script src="index.js?v=0.3.2"></script>
 </body>
 </html>
