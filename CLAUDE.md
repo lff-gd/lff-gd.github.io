@@ -93,7 +93,7 @@ Se usa [SemVer](https://semver.org/lang/es/) con tags `vX.Y.Z` sobre `main`:
 - **MINOR**: nuevas secciones, proyectos o funcionalidades.
 - **PATCH**: correcciones (erratas, bugs, ajustes de estilo).
 
-Versión actual en prod: **v0.2.0**.
+Versión actual en prod: **v0.3.0**.
 
 ## Convenciones
 

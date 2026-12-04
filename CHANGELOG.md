@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
 ### Añadido
 - **Nombres sobre la línea del cronograma**: cada puesto, estudio y proyecto lleva una etiqueta corta (campo `short` de `timeline-data.js`) unida a su elemento con un palito, para entenderlo sin pulsar. Se reparten en filas para no pisarse; si no caben, se quedan fuera las menos importantes (primero se colocan lo que está en curso, luego puestos, formación y proyectos).
 - **Resumen en texto** bajo el cronograma ("En resumen": experiencia, formación y proyectos destacados) en el propio HTML, legible por buscadores, lectores de pantalla y herramientas de selección, que no ejecutan JavaScript.
