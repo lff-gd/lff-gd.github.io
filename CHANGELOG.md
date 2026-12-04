@@ -5,6 +5,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-04
+
+### Cambiado
+- **Contacto** ya no es una ventana emergente: al pulsarlo se abre como una sección del propio menú (el bloque se ensancha empujando los enlaces a la izquierda y baja un panel con el correo y LinkedIn). Se cierra con la ×, Escape o pulsando fuera. En el menú móvil se despliega debajo del botón.
+- El menú muestra solo "Luis Fernández Freire" (sin ", Game Designer").
+- El cronograma horizontal ya no cambia de alto al pasar de la vista completa a una franja: su alto mínimo es el de la vista completa.
+
+### Corregido
+- Cronograma vertical (móvil): cuando un puesto acaba donde empieza el siguiente (Talentum → Hi-Iberia), el nodo de fin vuelve a ser un aro alrededor del nodo de inicio, como en escritorio (antes quedaban descolocados).
+
 ## [0.3.2] - 2026-12-04
 
 ### Cambiado

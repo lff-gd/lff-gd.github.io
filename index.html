@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
     <!-- ?v=X.Y.Z: subirla en cada release para que los navegadores no mezclen el HTML nuevo con CSS/JS viejos de su cache -->
-    <link rel="stylesheet" href="style.css?v=0.3.2" />
+    <link rel="stylesheet" href="style.css?v=0.3.3" />
 
     <!-- Datos estructurados (schema.org) para buscadores y herramientas de selección. Mantener al día con la experiencia. -->
     <script type="application/ld+json">
@@ -56,7 +56,7 @@
 <body>
     <!-- HEADER -->
     <header class="head">
-        <a class="logo" href="#top">Luis Fernández Freire<span>, Game Designer</span></a>
+        <a class="logo" href="#top">Luis Fernández Freire</a>
 
         <button type="button" class="nav-toggle" aria-controls="nav" aria-expanded="false"
                 aria-label="Abrir menú" data-i18n-attr="aria-label:nav.menu">
@@ -66,7 +66,34 @@
         <nav class="navbar" id="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.main">
             <a href="#experiencia" data-i18n="nav.experience">Experiencia y formación</a>
             <a href="#proyectos" data-i18n="nav.projects">Proyectos</a>
-            <button type="button" class="nav-link" id="contact-open" aria-haspopup="dialog"><i class="far fa-address-book" aria-hidden="true"></i> <span data-i18n="nav.contact">Contacto</span></button>
+            <!-- Contacto: al pulsarlo se abre como una sección del propio menú (se ensancha empujando los enlaces y baja el panel) -->
+            <div class="contact" id="contact">
+                <button type="button" class="nav-link contact-btn" id="contact-open" aria-expanded="false" aria-controls="contact-panel"><i class="far fa-address-book" aria-hidden="true"></i> <span data-i18n="nav.contact">Contacto</span></button>
+                <div class="contact-panel" id="contact-panel" role="region" aria-labelledby="contact-title">
+                    <div class="contact-head">
+                        <h2 id="contact-title" data-i18n="contact.title">Contacto</h2>
+                        <button type="button" class="contact-close" id="contact-close" aria-label="Cerrar" data-i18n-attr="aria-label:contact.close">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <ul class="contact-list">
+                        <li>
+                            <i class="fas fa-envelope" aria-hidden="true"></i>
+                            <div>
+                                <span class="contact-label" data-i18n="contact.email">Correo electrónico</span>
+                                <a href="mailto:lff.mailwork@gmail.com">lff.mailwork@gmail.com</a>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fab fa-linkedin" aria-hidden="true"></i>
+                            <div>
+                                <span class="contact-label">LinkedIn</span>
+                                <a href="https://www.linkedin.com/in/luisfernandezfreire/" target="_blank" rel="noopener noreferrer">linkedin.com/in/luisfernandezfreire</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
 
             <!-- Ajustes: engranaje (decorativo) + idioma + modo oscuro, dentro del propio menú -->
             <div class="nav-tools" role="group" aria-label="Ajustes" data-i18n-attr="aria-label:nav.settings">
@@ -348,41 +375,11 @@
         </section>
     </main>
 
-    <!-- Ventana de contacto -->
-    <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
-        <div class="dialog-body">
-            <div class="dialog-head">
-                <h2 id="contact-title" data-i18n="contact.title">Contacto</h2>
-                <button type="button" class="dialog-close" id="contact-close" aria-label="Cerrar" data-i18n-attr="aria-label:contact.close">
-                    <i class="fas fa-times" aria-hidden="true"></i>
-                </button>
-            </div>
-            <ul class="contact-list">
-                <li>
-                    <i class="fas fa-envelope" aria-hidden="true"></i>
-                    <div>
-                        <span class="contact-label" data-i18n="contact.email">Correo electrónico</span>
-                        <!-- TODO: sustituir por el correo real -->
-                        <a href="mailto:lff.mailwork@gmail.com">lff.mailwork@gmail.com</a>
-                    </div>
-                </li>
-                <li>
-                    <i class="fab fa-linkedin" aria-hidden="true"></i>
-                    <div>
-                        <span class="contact-label">LinkedIn</span>
-                        <!-- TODO: sustituir por la URL real del perfil -->
-                        <a href="https://www.linkedin.com/in/luisfernandezfreire/" target="_blank" rel="noopener noreferrer">linkedin.com/in/luisfernandezfreire</a>
-                    </div>
-                </li>
-            </ul>
-        </div>
-    </dialog>
-
     <!-- EndPage -->
     <div class="endpage"></div>
 
-    <script src="translations.js?v=0.3.2"></script>
-    <script src="timeline-data.js?v=0.3.2"></script>
-    <script src="index.js?v=0.3.2"></script>
+    <script src="translations.js?v=0.3.3"></script>
+    <script src="timeline-data.js?v=0.3.3"></script>
+    <script src="index.js?v=0.3.3"></script>
 </body>
 </html>
