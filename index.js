@@ -46,7 +46,9 @@
         'tl.key.project': 'P',
         'tl.jobs': 'puestos o estudios',
         'tl.earlier': 'en años anteriores (pulsa para verlos)',
-        'tl.later': 'en años posteriores (pulsa para verlos)'
+        'tl.later': 'en años posteriores (pulsa para verlos)',
+        'proj.of': 'de',                // carrusel de proyectos: "2 de 4"
+        'proj.clip': 'Clip'
     };
 
     let currentLang = 'es';
@@ -91,6 +93,7 @@
 
         updateLangButton();
         document.querySelectorAll('.read-more-btn').forEach(updateReadMoreLabel);
+        document.querySelectorAll('.carousel').forEach(c => { if (c._texts) c._texts(); });
         updateDarkState();
         renderTimeline();
     }
@@ -1063,26 +1066,27 @@
     }
 
     function setupContact() {
-        // Contacto se abre como una sección del menú: el bloque se ensancha (empuja los enlaces a la
-        // izquierda) y baja el panel. --cw = ancho del botón cerrado, para que la animación empiece ahí.
+        // Contacto: los enlaces se deslizan a la izquierda como una tarjeta y dejan ver la franja con el correo
+        // y LinkedIn. --contact-w = ancho de esa franja (se mide; cambia con el idioma y las fuentes).
         const box = document.getElementById('contact');
         const openBtn = document.getElementById('contact-open');
-        const closeBtn = document.getElementById('contact-close');
-        if (!box || !openBtn) return;
+        const panel = document.getElementById('contact-panel');
+        const inner = box && box.querySelector('.contact-inner');
+        if (!box || !openBtn || !panel || !inner) return;
 
         const isOpen = () => box.classList.contains('is-open');
-        const syncWidth = () => box.style.setProperty('--cw', openBtn.offsetWidth + 'px');
+        const syncWidth = () => box.style.setProperty('--contact-w', inner.offsetWidth + 'px');
         syncWidth();
-        if ('ResizeObserver' in window) new ResizeObserver(syncWidth).observe(openBtn);   // idioma, fuentes
+        if ('ResizeObserver' in window) new ResizeObserver(syncWidth).observe(inner);
+        panel.inert = true;                                     // cerrado: sus enlaces no se pueden enfocar
         const setOpen = (open, focusBtn) => {
             if (open === isOpen()) return;
             box.classList.toggle('is-open', open);
             openBtn.setAttribute('aria-expanded', String(open));
-            if (open) setTimeout(() => { if (isOpen()) closeBtn.focus({ preventScroll: true }); }, 350);
-            else if (focusBtn) openBtn.focus({ preventScroll: true });
+            panel.inert = !open;
+            if (!open && focusBtn) openBtn.focus({ preventScroll: true });
         };
         openBtn.addEventListener('click', () => setOpen(!isOpen()));
-        closeBtn.addEventListener('click', () => setOpen(false, true));
         document.addEventListener('click', e => { if (isOpen() && !box.contains(e.target)) setOpen(false); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) setOpen(false, true); });
     }
@@ -1108,9 +1112,208 @@
         });
     }
 
+    /* ======================================================================
+     * PESTAÑAS: Experiencia y formación / Proyectos
+     * Solo se ve una sección a la vez. La que toca sale del #ancla: #proyectos o el id de algo que esté
+     * dentro de Proyectos (p. ej. #p-gloom-reaper, enlazado desde el resumen) → Proyectos; lo demás → Experiencia.
+     * ====================================================================== */
+    function setupViews() {
+        const views = [...document.querySelectorAll('main > .view')];
+        const links = [...document.querySelectorAll('.navbar a[data-view]')];
+        if (views.length < 2) return;
+        let current = null;
+
+        const viewOf = hash => {
+            const el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+            return (el && views.find(v => v.contains(el))) || views[0];
+        };
+        const show = (hash, scroll) => {
+            const view = viewOf(hash);
+            if (view !== current) {
+                views.forEach(v => { v.hidden = v !== view; });
+                links.forEach(a => {
+                    if (a.dataset.view === view.id) a.setAttribute('aria-current', 'page');
+                    else a.removeAttribute('aria-current');
+                });
+                const first = current === null;
+                current = view;
+                // El cronograma no se puede medir mientras está oculto: se recoloca al volver a verse
+                if (view.id === 'experiencia' && !first) { positionAll(); if (vMQ.matches) renderVertical(); }
+            }
+            if (!scroll) return;
+            const target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+            if (!target || target === view) window.scrollTo(0, 0);
+            else (revealProject(target) || target).scrollIntoView();
+        };
+        window.addEventListener('hashchange', () => show(location.hash, true));
+        // Pulsar la pestaña en la que ya se está (mismo #ancla, no hay hashchange) = volver arriba
+        links.forEach(a => a.addEventListener('click', e => {
+            if (location.hash === a.getAttribute('href')) { e.preventDefault(); window.scrollTo(0, 0); }
+        }));
+        show(location.hash, !!location.hash);
+    }
+
+    /* ======================================================================
+     * PROYECTOS: pestañas de cada bloque (Tecnología / Videojuegos) y carruseles
+     * ====================================================================== */
+    // Pausa los vídeos de YouTube de un elemento (los iframes llevan enablejsapi=1)
+    function pauseVideos(el) {
+        el.querySelectorAll('iframe').forEach(f => {
+            try { f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); } catch (e) { /* aún sin cargar */ }
+        });
+    }
+
+    function setupProjectTabs() {
+        document.querySelectorAll('.proj-tabs').forEach(list => {
+            const tabs = [...list.querySelectorAll('[role="tab"]')];
+            const select = (tab, focus) => {
+                tabs.forEach(t => {
+                    const on = t === tab;
+                    t.setAttribute('aria-selected', String(on));
+                    t.tabIndex = on ? 0 : -1;
+                    const panel = document.getElementById(t.getAttribute('aria-controls'));
+                    if (!panel) return;
+                    if (!on && !panel.hidden) pauseVideos(panel);
+                    panel.hidden = !on;
+                });
+                if (focus) tab.focus();
+            };
+            tabs.forEach((t, k) => {
+                t.addEventListener('click', () => select(t));
+                t.addEventListener('keydown', e => {
+                    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                    if (!d) return;
+                    e.preventDefault();
+                    select(tabs[(k + d + tabs.length) % tabs.length], true);
+                });
+            });
+        });
+    }
+
+    // Carrusel: se ve un proyecto y asoman los vecinos. Flechas (y deslizar en el móvil) = cambiar de proyecto;
+    // puntos bajo los clips = cambiar de clip (solo si el proyecto tiene más de uno).
+    function setupCarousels() {
+        document.querySelectorAll('.carousel').forEach(car => {
+            const viewport = car.querySelector('.car-viewport');
+            const track = car.querySelector('.car-track');
+            const slides = [...track.querySelectorAll(':scope > .car-slide')];
+            const prev = car.querySelector('.car-arrow.is-prev');
+            const next = car.querySelector('.car-arrow.is-next');
+            if (!slides.length || !prev || !next) return;
+            let cur = 0;
+
+            // Alto del carrusel = el del proyecto visible; flechas a la altura del centro de sus clips
+            const layout = () => {
+                const s = slides[cur];
+                if (!s.offsetHeight) return;                       // pestaña o sección oculta
+                viewport.style.height = s.offsetHeight + 'px';
+                const m = s.querySelector('.car-media');
+                if (m) car.style.setProperty('--arrow-y', (viewport.offsetTop + m.offsetTop + m.offsetHeight / 2) + 'px');
+            };
+
+            slides.forEach((s, k) => {
+                s.setAttribute('role', 'group');
+                const head = s.querySelector('.car-head');
+                if (head) head.prepend(mk('span', 'car-num'));
+
+                const media = s.querySelector('.car-media');
+                const items = media ? [...media.querySelectorAll('.media-item')] : [];
+                items.forEach((it, j) => { it.hidden = j !== 0; });
+                if (items.length > 1) {
+                    const dots = mk('div', 'car-dots');
+                    const showItem = j => {
+                        pauseVideos(media);
+                        items.forEach((it, q) => { it.hidden = q !== j; });
+                        [...dots.children].forEach((d, q) => d.setAttribute('aria-current', String(q === j)));
+                    };
+                    items.forEach((it, j) => {
+                        const d = mk('button', 'car-dot');
+                        d.type = 'button';
+                        d.dataset.n = j + 1;
+                        d.addEventListener('click', () => showItem(j));
+                        dots.appendChild(d);
+                    });
+                    media.after(dots);
+                    showItem(0);
+                }
+                // Pulsar un vecino (lo que asoma) lleva a él
+                s.addEventListener('click', () => { if (k !== cur) go(k); });
+            });
+
+            function go(n) {
+                cur = Math.max(0, Math.min(slides.length - 1, n));
+                track.style.setProperty('--i', cur);
+                slides.forEach((s, k) => {
+                    const on = k === cur;
+                    if (!on && s.classList.contains('is-active')) pauseVideos(s);
+                    s.classList.toggle('is-active', on);
+                    s.classList.toggle('is-before', k < cur);           // para acercar los vecinos al centro (CSS)
+                    s.classList.toggle('is-after', k > cur);
+                    // Los vecinos no se pueden enfocar ni usar (el propio slide sí recibe el clic)
+                    [...s.children].forEach(c => { c.inert = !on; });
+                    s.setAttribute('aria-hidden', String(!on));
+                });
+                prev.disabled = cur === 0;
+                next.disabled = cur === slides.length - 1;
+                layout();
+            }
+
+            const texts = () => slides.forEach((s, k) => {
+                const num = s.querySelector('.car-num');
+                if (num) { num.textContent = (k + 1) + ' / ' + slides.length; num.hidden = slides.length < 2; }
+                s.setAttribute('aria-label', (k + 1) + ' ' + tr('proj.of') + ' ' + slides.length);
+                s.querySelectorAll('.car-dot').forEach(d => d.setAttribute('aria-label', tr('proj.clip') + ' ' + d.dataset.n));
+            });
+
+            prev.addEventListener('click', () => go(cur - 1));
+            next.addEventListener('click', () => go(cur + 1));
+
+            // Deslizar con el dedo
+            let sx = null, sy = 0;
+            viewport.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+            viewport.addEventListener('touchend', e => {
+                if (sx === null) return;
+                const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+                sx = null;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+            }, { passive: true });
+
+            // Al mostrarse (pestaña, sección), abrir "Saber más" o cambiar el ancho, se vuelve a medir
+            if ('ResizeObserver' in window) {
+                const ro = new ResizeObserver(layout);
+                slides.forEach(s => ro.observe(s));
+                ro.observe(car);
+            }
+
+            car._goTo = el => go(slides.indexOf(el));
+            car._texts = texts;
+            texts();
+            go(0);
+        });
+    }
+
+    // Si el elemento está dentro de pestañas (ámbito Profesional/Formación y subtipo Tecnología/Videojuegos) o de
+    // un carrusel de proyectos, abre esas pestañas y lleva el carrusel hasta él. Devuelve dónde hacer scroll
+    // (la cabecera de Proyectos) o null si no está en ninguna pestaña.
+    function revealProject(el) {
+        const panels = [];
+        for (let p = el.closest('[role="tabpanel"]'); p; p = p.parentElement && p.parentElement.closest('[role="tabpanel"]')) panels.unshift(p);
+        if (!panels.length) return null;
+        panels.forEach(panel => {                               // de fuera adentro
+            const tab = document.querySelector('[role="tab"][aria-controls="' + panel.id + '"]');
+            if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+        });
+        const car = el.closest('.carousel'), slide = el.closest('.car-slide');
+        if (car && slide && car._goTo) car._goTo(slide);
+        return document.querySelector('.proj-head') || panels[0];
+    }
+
     /* ---------- Arranque ---------- */
     collectI18n();
     setupSettings();
+    setupProjectTabs();
+    setupCarousels();
+    setupViews();
     setupNav();
     setupContact();
     setupReadMore();

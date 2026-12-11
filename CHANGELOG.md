@@ -5,6 +5,22 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-11
+
+### Cambiado
+- **Contacto** se rediseña: al pulsarlo, los enlaces del menú se deslizan a la izquierda como una tarjeta y dejan ver, debajo, una franja oscura (con la sombra de la "tarjeta") con el correo y LinkedIn en línea (texto normal subrayado, como antes), que entran con un leve desplazamiento, bajo un **rail** decorativo con un tope en cada extremo por el que parece deslizarse el menú; se cierra pulsando otra vez Contacto, con Escape o pulsando fuera, y la tarjeta vuelve a su sitio. Entre 901 y 1600px de ancho solo salen los iconos (el dato aparece al pasar el ratón). En el menú móvil sigue siendo un acordeón. Sustituye al panel que bajaba como una lista desplegable.
+- **Experiencia y formación** y **Proyectos** pasan a ser **pestañas** de la misma página: el menú muestra una u otra (la activa lleva una raya debajo) y la URL cambia a `#experiencia` / `#proyectos`. Los enlaces del resumen a un proyecto abren la pestaña Proyectos en ese proyecto.
+- **Proyectos** se organiza en dos bloques, **Profesional** (azul) y **Formación** (verde), cada uno dividido en **Tecnología** y **Videojuegos**. Los 4 videojuegos van en Formación > Videojuegos; las categorías vacías lo indican. Desaparece la subsección "Software".
+- **Formación** con el nuevo diseño: **pestañas** Tecnología / Videojuegos y, en cada una, un **carrusel** de proyectos. Se ve un proyecto cada vez (contador "1 / 4", título, subtítulo con motor, género y contexto, recuadro de clips de gameplay y la descripción debajo con "Saber más" y el enlace de descarga) y a los lados asoman los clips de los proyectos vecinos, atenuados. Las flechas (o deslizar el dedo en el móvil, o pulsar un vecino) cambian de proyecto; si un proyecto tiene varios clips o imágenes, unos puntos bajo el recuadro cambian de clip. Al cambiar de proyecto o de pestaña se pausa el vídeo. Desaparece la frase "En el siguiente vídeo se muestra un gameplay del juego".
+- **Profesional** pasa al mismo diseño (pestañas Tecnología / Videojuegos y carrusel). Un proyecto sin clips muestra un recuadro provisional "Imágenes próximamente"; con un solo proyecto no se muestra el contador ni las flechas.
+- **Ámbito en la cabecera**: a la derecha del título "Proyectos" hay dos botones, **Profesional** (azul) y **Formación** (verde), que muestran un bloque u otro (se abre Formación). Las pestañas Tecnología / Videojuegos pasan arriba a la izquierda del bloque, junto a su barra de color, en el sitio de su antiguo título.
+- **Descargar** es ahora un botón con el icono de descarga, del color del bloque, junto a "Saber más" (y abre la tienda en otra pestaña).
+- Las **flechas del carrusel** van en el hueco entre un proyecto y el siguiente, sin tapar los clips.
+- Los proyectos vecinos del carrusel asoman más (~76px en escritorio): se encogen hacia el lado del proyecto actual y se acercan un poco al centro.
+
+### Añadido
+- Ficha provisional de **DHM: Módulo de Integración** (Witbe) en Profesional > Tecnología, pendiente de contenido.
+
 ## [0.3.3] - 2026-12-04
 
 ### Cambiado
