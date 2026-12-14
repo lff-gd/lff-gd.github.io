@@ -75,7 +75,6 @@ window.TRANSLATIONS = {
 
         /* Proyectos */
         'proj.title': 'Projects',
-        'proj.intro': 'Projects I have taken part in, grouped by scope: professional and academic.',
         'proj.scope': 'Scope',
         'proj.pro': 'Professional',
         'proj.edu': 'Education',
@@ -87,6 +86,13 @@ window.TRANSLATIONS = {
         'proj.of': 'of',
         'proj.clip': 'Clip',
         'proj.noMedia': 'Images coming soon',
+        'proj.count1': 'project',
+        'proj.countN': 'projects',
+        'proj.kindUp': 'Switch subtype (turn clockwise)',
+        'proj.kindDown': 'Switch subtype (turn anticlockwise)',
+        'proj.toText': 'Read description',
+        'proj.toTop': 'Back to top',
+        'proj.kindSwap': 'Switch between Technology and Video games',
         'p.dhm.intro': 'Details coming soon.',
         'project.more': 'Read more',
         'project.less': 'Hide',

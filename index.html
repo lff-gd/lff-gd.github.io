@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
     <!-- ?v=X.Y.Z: subirla en cada release para que los navegadores no mezclen el HTML nuevo con CSS/JS viejos de su cache -->
-    <link rel="stylesheet" href="style.css?v=0.3.5" />
+    <link rel="stylesheet" href="style.css?v=0.3.6" />
 
     <!-- Datos estructurados (schema.org) para buscadores y herramientas de selección. Mantener al día con la experiencia. -->
     <script type="application/ld+json">
@@ -66,33 +66,51 @@
         <nav class="navbar" id="nav" aria-label="Principal" data-i18n-attr="aria-label:nav.main">
             <!-- Pestañas: cada enlace muestra su sección y oculta la otra (index.js, setupViews) -->
             <a href="#experiencia" data-view="experiencia" data-i18n="nav.experience" aria-current="page">Experiencia y formación</a>
-            <a href="#proyectos" data-view="proyectos" data-i18n="nav.projects">Proyectos</a>
-            <!-- Contacto: al pulsarlo, los enlaces se deslizan a la izquierda como una tarjeta y dejan ver, debajo,
-                 una franja oscura con el correo y LinkedIn, bajo un "rail" decorativo (el ancho lo mide index.js). En el menú móvil es un acordeón. -->
-            <div class="contact" id="contact">
-                <button type="button" class="nav-link contact-btn" id="contact-open" aria-expanded="false" aria-controls="contact-panel"><i class="far fa-address-book" aria-hidden="true"></i> <span data-i18n="nav.contact">Contacto</span></button>
-                <div class="contact-panel" id="contact-panel" role="region" aria-label="Contacto" data-i18n-attr="aria-label:contact.title">
-                    <div class="contact-inner">
-                        <ul class="contact-list">
-                            <li>
-                                <a href="mailto:lff.mailwork@gmail.com" title="lff.mailwork@gmail.com">
-                                    <i class="fas fa-envelope" aria-hidden="true"></i>
-                                    <span class="contact-txt">
-                                        <span class="contact-label" data-i18n="contact.email">Correo electrónico</span>
-                                        <span class="contact-val">lff.mailwork@gmail.com</span>
-                                    </span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="https://www.linkedin.com/in/luisfernandezfreire/" target="_blank" rel="noopener noreferrer" title="linkedin.com/in/luisfernandezfreire">
-                                    <i class="fab fa-linkedin" aria-hidden="true"></i>
-                                    <span class="contact-txt">
-                                        <span class="contact-label">LinkedIn</span>
-                                        <span class="contact-val">linkedin.com/in/luisfernandezfreire</span>
-                                    </span>
-                                </a>
-                            </li>
-                        </ul>
+            <!-- Franjas deslizantes (.reveal): al pulsar el botón, lo que hay a su izquierda en el menú se desliza como una
+                 tarjeta y deja ver debajo una franja oscura bajo un "rail" decorativo (el ancho lo mide index.js). Solo
+                 hay una abierta a la vez. En el menú móvil son acordeones. -->
+            <!-- Proyectos: abre la pestaña Proyectos y la franja para elegir el ámbito (Profesional / Formación) -->
+            <div class="reveal" id="proj-nav">
+                <!-- Carpeta cerrada; se abre cuando Proyectos está seleccionado (pestaña activa o franja abierta) -->
+                <a href="#proyectos" class="nav-link reveal-btn" id="proj-open" data-view="proyectos" aria-expanded="false" aria-controls="proj-nav-panel"><span class="folder-ico" aria-hidden="true"><i class="fas fa-folder ico-closed"></i><i class="fas fa-folder-open ico-open"></i></span> <span data-i18n="nav.projects">Proyectos</span></a>
+                <div class="reveal-panel" id="proj-nav-panel" role="group" aria-label="Ámbito" data-i18n-attr="aria-label:proj.scope">
+                    <!-- Carteles colgados del rail con dos cuerdas: Profesional y Formación. El elegido, relleno de su color y con
+                         su nombre subrayado (al elegir, se balancea); el otro, solo el icono: al pasar el ratón oscila y se despliega su nombre. -->
+                    <div class="reveal-inner signs-inner">
+                        <button type="button" class="sign" data-scope="work" data-block="proj-pro" aria-pressed="false" aria-label="Profesional" data-i18n-attr="aria-label:proj.pro">
+                            <span class="sign-board"><i class="fas fa-briefcase" aria-hidden="true"></i><span class="reveal-txt" data-i18n="proj.pro">Profesional</span></span>
+                        </button>
+                        <button type="button" class="sign" data-scope="study" data-block="proj-edu" aria-pressed="true" aria-label="Formación" data-i18n-attr="aria-label:proj.edu">
+                            <span class="sign-board"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span class="reveal-txt" data-i18n="proj.edu">Formación</span></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Contacto: franja con el correo y LinkedIn -->
+            <div class="reveal" id="contact">
+                <!-- Agenda cerrada; al abrir Contacto pasa a libro abierto -->
+                <button type="button" class="nav-link reveal-btn" id="contact-open" aria-expanded="false" aria-controls="contact-panel"><span class="folder-ico" aria-hidden="true"><i class="far fa-address-book ico-closed"></i><i class="fas fa-book-open ico-open"></i></span> <span data-i18n="nav.contact">Contacto</span></button>
+                <div class="reveal-panel" id="contact-panel" role="region" aria-label="Contacto" data-i18n-attr="aria-label:contact.title">
+                    <!-- Carteles colgados del rail con dos cuerdas, como los de Proyectos: los dos a la vista; al pasar el ratón oscilan -->
+                    <div class="reveal-inner signs-inner">
+                        <a class="sign sign-contact" href="mailto:lff.mailwork@gmail.com" title="lff.mailwork@gmail.com">
+                            <span class="sign-board">
+                                <i class="fas fa-envelope" aria-hidden="true"></i>
+                                <span class="reveal-txt">
+                                    <span class="reveal-label" data-i18n="contact.email">Correo electrónico</span>
+                                    <span class="reveal-val">lff.mailwork@gmail.com</span>
+                                </span>
+                            </span>
+                        </a>
+                        <a class="sign sign-contact" href="https://www.linkedin.com/in/luisfernandezfreire/" target="_blank" rel="noopener noreferrer" title="linkedin.com/in/luisfernandezfreire">
+                            <span class="sign-board">
+                                <i class="fab fa-linkedin" aria-hidden="true"></i>
+                                <span class="reveal-txt">
+                                    <span class="reveal-label">LinkedIn</span>
+                                    <span class="reveal-val">linkedin.com/in/luisfernandezfreire</span>
+                                </span>
+                            </span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -245,34 +263,52 @@
             enlace del menú / #ancla). Dos bloques, Profesional y Formación, y en cada uno Tecnología y Videojuegos.
             Una subsección sin proyectos lleva el aviso .proj-empty.
         -->
-        <section class="section view" id="proyectos" aria-labelledby="proyectos-title" hidden>
-            <!-- Cabecera: título y, a la derecha, el ámbito (Profesional / Formación): pestañas que muestran un bloque u otro -->
+        <section class="section section-wide view" id="proyectos" aria-labelledby="proyectos-title" hidden>
+            <!-- Cabecera: "Proyectos: <ámbito>". El ámbito (Profesional / Formación) se elige en la franja de Proyectos del menú;
+                 index.js (selectScope) muestra su bloque y pone su nombre en #proj-scope-name, del color del bloque. -->
             <div class="proj-head">
-                <h2 class="section-title" id="proyectos-title" data-i18n="proj.title">Proyectos</h2>
-                <div class="proj-tabs proj-scope" role="tablist" aria-label="Ámbito" data-i18n-attr="aria-label:proj.scope">
-                    <button type="button" class="proj-tab" role="tab" id="tab-proj-pro" aria-controls="proj-pro" aria-selected="false" tabindex="-1" data-scope="work">
-                        <i class="fas fa-briefcase" aria-hidden="true"></i> <span data-i18n="proj.pro">Profesional</span>
-                    </button>
-                    <button type="button" class="proj-tab" role="tab" id="tab-proj-edu" aria-controls="proj-edu" aria-selected="true" data-scope="study">
-                        <i class="fas fa-graduation-cap" aria-hidden="true"></i> <span data-i18n="proj.edu">Formación</span>
-                    </button>
+                <h2 class="section-title" id="proyectos-title"><span data-i18n="proj.title">Proyectos</span>: <span class="proj-scope-name" id="proj-scope-name" data-scope="study">Formación</span></h2>
+                <!-- Subtipo del ámbito elegido (Tecnología / Videojuegos): nombre, nº de proyectos y selector cuadrado.
+                     Hay uno por bloque; index.js muestra el del ámbito elegido. -->
+                <div class="proj-kind" role="tablist" aria-label="Profesional" data-i18n-attr="aria-label:proj.pro" data-block="proj-pro" hidden>
+                    <span class="dial-label" aria-hidden="true"></span>
+                    <div class="dial">
+                        <div class="dial-ring">
+                            <button type="button" class="dial-ico" role="tab" id="tab-pro-tech" aria-controls="pro-tech" aria-selected="true" aria-label="Tecnología" title="Tecnología" data-i18n-attr="aria-label:proj.tech;title:proj.tech"><i class="fas fa-code" aria-hidden="true"></i></button>
+                            <button type="button" class="dial-ico" role="tab" id="tab-pro-games" aria-controls="pro-games" aria-selected="false" tabindex="-1" aria-label="Videojuegos" title="Videojuegos" data-i18n-attr="aria-label:proj.games;title:proj.games"><i class="fas fa-gamepad" aria-hidden="true"></i></button>
+                        </div>
+                        <!-- Nº de proyectos del subtipo, dentro del rectángulo -->
+                        <span class="kind-count" aria-hidden="true"></span>
+                        <!-- Selector: botón de intercambio (sentido horario) y, a su derecha, el hueco del subtipo activo, en un solo contenedor -->
+                        <div class="dial-group">
+                            <button type="button" class="dial-swap-btn" aria-label="Cambiar entre Tecnología y Videojuegos" title="Cambiar entre Tecnología y Videojuegos" data-i18n-attr="aria-label:proj.kindSwap;title:proj.kindSwap"><i class="fas fa-retweet" aria-hidden="true"></i></button>
+                            <span class="dial-slot" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="proj-kind" role="tablist" aria-label="Formación" data-i18n-attr="aria-label:proj.edu" data-block="proj-edu">
+                    <span class="dial-label" aria-hidden="true"></span>
+                    <div class="dial">
+                        <div class="dial-ring">
+                            <button type="button" class="dial-ico" role="tab" id="tab-edu-tech" aria-controls="edu-tech" aria-selected="false" tabindex="-1" aria-label="Tecnología" title="Tecnología" data-i18n-attr="aria-label:proj.tech;title:proj.tech"><i class="fas fa-code" aria-hidden="true"></i></button>
+                            <button type="button" class="dial-ico" role="tab" id="tab-edu-games" aria-controls="edu-games" aria-selected="true" aria-label="Videojuegos" title="Videojuegos" data-i18n-attr="aria-label:proj.games;title:proj.games"><i class="fas fa-gamepad" aria-hidden="true"></i></button>
+                        </div>
+                        <!-- Nº de proyectos del subtipo, dentro del rectángulo -->
+                        <span class="kind-count" aria-hidden="true"></span>
+                        <!-- Selector: botón de intercambio (sentido horario) y, a su derecha, el hueco del subtipo activo, en un solo contenedor -->
+                        <div class="dial-group">
+                            <button type="button" class="dial-swap-btn" aria-label="Cambiar entre Tecnología y Videojuegos" title="Cambiar entre Tecnología y Videojuegos" data-i18n-attr="aria-label:proj.kindSwap;title:proj.kindSwap"><i class="fas fa-retweet" aria-hidden="true"></i></button>
+                            <span class="dial-slot" aria-hidden="true"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <p class="section-intro" data-i18n="proj.intro">Proyectos en los que he participado, separados por ámbito: profesional y de formación.</p>
 
             <!-- ===== PROFESIONAL =====
                  Mismo diseño que Formación: pestañas Tecnología / Videojuegos y carrusel de proyectos (ver comentario de Formación). -->
-            <div class="proj-block" id="proj-pro" data-scope="work" role="tabpanel" aria-labelledby="tab-proj-pro" hidden>
+            <div class="proj-block" id="proj-pro" data-scope="work" hidden>
                 <h3 class="sr-only" data-i18n="proj.pro">Profesional</h3>
 
-                <div class="proj-tabs proj-kind" role="tablist" aria-label="Profesional" data-i18n-attr="aria-label:proj.pro">
-                    <button type="button" class="proj-tab" role="tab" id="tab-pro-tech" aria-controls="pro-tech" aria-selected="true">
-                        <i class="fas fa-code" aria-hidden="true"></i> <span data-i18n="proj.tech">Tecnología</span>
-                    </button>
-                    <button type="button" class="proj-tab" role="tab" id="tab-pro-games" aria-controls="pro-games" aria-selected="false" tabindex="-1">
-                        <i class="fas fa-gamepad" aria-hidden="true"></i> <span data-i18n="proj.games">Videojuegos</span>
-                    </button>
-                </div>
 
                 <!-- Profesional > Tecnología -->
                 <div class="subsection proj-panel carousel" id="pro-tech" role="tabpanel" aria-labelledby="tab-pro-tech">
@@ -313,17 +349,9 @@
                  Pestañas Tecnología / Videojuegos (.proj-tabs). Cada pestaña con proyectos es un carrusel (.carousel):
                  se ve un proyecto (título, clips de gameplay y descripción) y asoman los vecinos; las flechas cambian
                  de proyecto y, si hay varios clips (.media-item), unos puntos cambian de clip. Lo monta index.js. -->
-            <div class="proj-block" id="proj-edu" data-scope="study" role="tabpanel" aria-labelledby="tab-proj-edu">
+            <div class="proj-block" id="proj-edu" data-scope="study">
                 <h3 class="sr-only" data-i18n="proj.edu">Formación</h3>
 
-                <div class="proj-tabs proj-kind" role="tablist" aria-label="Formación" data-i18n-attr="aria-label:proj.edu">
-                    <button type="button" class="proj-tab" role="tab" id="tab-edu-tech" aria-controls="edu-tech" aria-selected="false" tabindex="-1">
-                        <i class="fas fa-code" aria-hidden="true"></i> <span data-i18n="proj.tech">Tecnología</span>
-                    </button>
-                    <button type="button" class="proj-tab" role="tab" id="tab-edu-games" aria-controls="edu-games" aria-selected="true">
-                        <i class="fas fa-gamepad" aria-hidden="true"></i> <span data-i18n="proj.games">Videojuegos</span>
-                    </button>
-                </div>
 
                 <!-- Formación > Tecnología -->
                 <div class="subsection proj-panel" id="edu-tech" role="tabpanel" aria-labelledby="tab-edu-tech" hidden>
@@ -464,8 +492,8 @@
     <!-- EndPage -->
     <div class="endpage"></div>
 
-    <script src="translations.js?v=0.3.5"></script>
-    <script src="timeline-data.js?v=0.3.5"></script>
-    <script src="index.js?v=0.3.5"></script>
+    <script src="translations.js?v=0.3.6"></script>
+    <script src="timeline-data.js?v=0.3.6"></script>
+    <script src="index.js?v=0.3.6"></script>
 </body>
 </html>

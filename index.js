@@ -48,7 +48,11 @@
         'tl.earlier': 'en años anteriores (pulsa para verlos)',
         'tl.later': 'en años posteriores (pulsa para verlos)',
         'proj.of': 'de',                // carrusel de proyectos: "2 de 4"
-        'proj.clip': 'Clip'
+        'proj.clip': 'Clip',
+        'proj.toText': 'Ver descripción',  // botón de la cabecera de cada proyecto
+        'proj.toTop': 'Volver arriba',
+        'proj.count1': 'proyecto',      // nº de proyectos del subtipo, en la cabecera
+        'proj.countN': 'proyectos'
     };
 
     let currentLang = 'es';
@@ -94,6 +98,8 @@
         updateLangButton();
         document.querySelectorAll('.read-more-btn').forEach(updateReadMoreLabel);
         document.querySelectorAll('.carousel').forEach(c => { if (c._texts) c._texts(); });
+        updateScopeTexts();
+        document.querySelectorAll('.proj-kind').forEach(l => { if (l._sync) l._sync(); });
         updateDarkState();
         renderTimeline();
     }
@@ -1062,41 +1068,129 @@
             toggle.setAttribute('aria-expanded', String(open));
         };
         toggle.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-        nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+        // Los enlaces cierran el menú móvil; el de Proyectos no, porque despliega su franja (la cierra la opción elegida)
+        nav.querySelectorAll('a:not(.reveal-btn)').forEach(a => a.addEventListener('click', () => setOpen(false)));
     }
 
-    function setupContact() {
-        // Contacto: los enlaces se deslizan a la izquierda como una tarjeta y dejan ver la franja con el correo
-        // y LinkedIn. --contact-w = ancho de esa franja (se mide; cambia con el idioma y las fuentes).
-        const box = document.getElementById('contact');
-        const openBtn = document.getElementById('contact-open');
-        const panel = document.getElementById('contact-panel');
-        const inner = box && box.querySelector('.contact-inner');
-        if (!box || !openBtn || !panel || !inner) return;
+    // Franjas deslizantes del menú (.reveal: Proyectos y Contacto). Al abrir una, lo que hay a su izquierda se
+    // desliza como una tarjeta y deja ver la franja. --reveal-w = ancho de la franja (se mide; cambia con el idioma
+    // y las fuentes). Pueden estar abiertas a la vez (abrir Contacto no pliega los carteles de Proyectos); cada una se
+    // cierra con su botón, y todas con Escape o con un clic fuera de las franjas.
+    function setupReveals() {
+        const boxes = [...document.querySelectorAll('.reveal')].map(box => {
+            const btn = box.querySelector('.reveal-btn');
+            const panel = box.querySelector('.reveal-panel');
+            const inner = box.querySelector('.reveal-inner');
+            if (!btn || !panel || !inner) return null;
+            const syncWidth = () => box.style.setProperty('--reveal-w', inner.offsetWidth + 'px');
+            syncWidth();
+            if ('ResizeObserver' in window) new ResizeObserver(syncWidth).observe(inner);
+            panel.inert = true;                                 // cerrada: su contenido no se puede enfocar
+            return { box, btn, panel };
+        }).filter(Boolean);
 
-        const isOpen = () => box.classList.contains('is-open');
-        const syncWidth = () => box.style.setProperty('--contact-w', inner.offsetWidth + 'px');
-        syncWidth();
-        if ('ResizeObserver' in window) new ResizeObserver(syncWidth).observe(inner);
-        panel.inert = true;                                     // cerrado: sus enlaces no se pueden enfocar
-        const setOpen = (open, focusBtn) => {
-            if (open === isOpen()) return;
-            box.classList.toggle('is-open', open);
-            openBtn.setAttribute('aria-expanded', String(open));
-            panel.inert = !open;
-            if (!open && focusBtn) openBtn.focus({ preventScroll: true });
+        const isOpen = r => r.box.classList.contains('is-open');
+        const setOpen = (r, open, focusBtn) => {
+            if (open === isOpen(r)) return;
+            // Ya abierta, la franja sigue al instante los cambios de ancho de su contenido (p. ej. el nombre de un
+            // cartel que se despliega); la transición larga es solo para abrir y cerrar
+            clearTimeout(r.settle);
+            r.box.classList.remove('is-settled');
+            if (open) r.settle = setTimeout(() => r.box.classList.add('is-settled'), 650);
+            r.box.classList.toggle('is-open', open);
+            r.btn.setAttribute('aria-expanded', String(open));
+            r.panel.inert = !open;
+            if (!open && focusBtn) r.btn.focus({ preventScroll: true });
         };
-        openBtn.addEventListener('click', () => setOpen(!isOpen()));
-        document.addEventListener('click', e => { if (isOpen() && !box.contains(e.target)) setOpen(false); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) setOpen(false, true); });
+        boxes.forEach(r => {
+            r.box._close = () => setOpen(r, false);
+            r.btn.addEventListener('click', () => setOpen(r, !isOpen(r)));
+        });
+        document.addEventListener('click', e => {
+            if (boxes.some(o => o.box.contains(e.target))) return;          // clic en una franja o en su botón
+            boxes.forEach(r => { if (isOpen(r)) setOpen(r, false); });
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') boxes.forEach(r => { if (isOpen(r)) setOpen(r, false, true); });
+        });
+    }
+
+    /* ---------- Ámbito de Proyectos (Profesional / Formación), elegido en la franja de Proyectos del menú ---------- */
+    let currentScope = 'proj-edu';
+
+    function selectScope(blockId) {
+        const blocks = [...document.querySelectorAll('.proj-block')];
+        const target = blocks.find(b => b.id === blockId) || blocks[blocks.length - 1];
+        if (!target) return;
+        blocks.forEach(b => {
+            const on = b === target;
+            if (!on && !b.hidden) pauseVideos(b);
+            b.hidden = !on;
+        });
+        currentScope = target.id;
+        const section = document.getElementById('proyectos');
+        if (section) section.dataset.scope = target.dataset.scope;   // color de la sección
+        // En la cabecera, el selector de subtipo del ámbito elegido
+        document.querySelectorAll('.proj-kind[data-block]').forEach(k => { k.hidden = k.dataset.block !== target.id; });
+
+        // Carteles del menú: el elegido, relleno de su color (y se balancea al elegirlo)
+        document.querySelectorAll('.sign[data-block]').forEach(s => {
+            const on = s.dataset.block === target.id;
+            if (on && s.getAttribute('aria-pressed') !== 'true') {
+                s.classList.remove('is-swinging'); void s.offsetWidth; s.classList.add('is-swinging');
+                // Al acabar el balanceo se quita la clase, para que el cartel vuelva a oscilar con el ratón encima
+                clearTimeout(s._swing); s._swing = setTimeout(() => s.classList.remove('is-swinging'), 1350);
+            }
+            s.setAttribute('aria-pressed', String(on));
+        });
+        updateScopeTexts();
+    }
+
+    // Título "Proyectos: <ámbito>" (al elegir y al cambiar de idioma)
+    function updateScopeTexts() {
+        const block = document.getElementById(currentScope);
+        const name = document.getElementById('proj-scope-name');
+        if (!block || !name) return;
+        name.textContent = tr(block.dataset.scope === 'work' ? 'proj.pro' : 'proj.edu');
+        name.dataset.scope = block.dataset.scope;
+    }
+
+    function setupScope() {
+        const go = blockId => {
+            if (!blockId) return;
+            selectScope(blockId);
+            const here = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            if (!here || !document.getElementById('proyectos').contains(here)) location.hash = '#proyectos';   // abre la pestaña
+            // En el menú móvil, se cierra tras ver el balanceo
+            const nav = document.getElementById('nav');
+            if (nav && nav.classList.contains('open')) setTimeout(() => {
+                nav.classList.remove('open');
+                const t = document.querySelector('.nav-toggle');
+                if (t) t.setAttribute('aria-expanded', 'false');
+            }, 600);
+        };
+        document.querySelectorAll('.sign[data-block]').forEach(s => s.addEventListener('click', () => go(s.dataset.block)));
+        selectScope(currentScope);
+        document.querySelectorAll('.sign').forEach(s => s.classList.remove('is-swinging'));   // sin balanceo al cargar
     }
 
     /* ======================================================================
      * "SABER MÁS"
      * ====================================================================== */
+    // "Saber más" / "Ocultar": círculo con una flecha abajo (ver más) o arriba (ver menos); el texto va en aria-label/title.
+    // Al desplegar, la descripción deja de estar limitada a 5 líneas (.is-expanded).
     function updateReadMoreLabel(btn) {
         const expanded = btn.getAttribute('aria-expanded') === 'true';
-        btn.textContent = tr(expanded ? 'project.less' : 'project.more');
+        const label = tr(expanded ? 'project.less' : 'project.more');
+        // plegada: flecha abajo (ver más); desplegada: flecha arriba (ver menos). El botón no se mueve: el texto ampliado sale debajo
+        btn.innerHTML = expanded ? '<i class="fas fa-chevron-up" aria-hidden="true"></i>' : '<i class="fas fa-chevron-down" aria-hidden="true"></i>';
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+        btn.classList.toggle('is-less', expanded);
+        const desc = btn.closest('.car-desc');
+        if (desc) desc.classList.toggle('is-expanded', expanded);
+        const car = btn.closest('.carousel');
+        if (car) car.classList.toggle('is-expanded', expanded);     // muestra el botón de volver al inicio de la descripción
     }
 
     function setupReadMore() {
@@ -1106,8 +1200,33 @@
                 if (!box) return;
                 const expanded = btn.getAttribute('aria-expanded') === 'true';
                 btn.setAttribute('aria-expanded', String(!expanded));
-                box.hidden = expanded;
-                updateReadMoreLabel(btn);
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const wrap = box.parentElement;                         // .more: es lo que se despliega / repliega
+                if (wrap.getAnimations) wrap.getAnimations().forEach(a => a.cancel());
+                if (!expanded) {
+                    // Desplegar: crece desde 0 y, a la vez, la página baja hasta el inicio del texto ampliado
+                    box.hidden = false;
+                    updateReadMoreLabel(btn);
+                    if (!reduce && wrap.animate) {
+                        const h = wrap.scrollHeight;
+                        wrap.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }],
+                            { duration: 450, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+                    }
+                    // Baja hasta el inicio de la descripción (se ve el primer párrafo y ya no el clip). Se espera al
+                    // final del despliegue: antes la página aún no es lo bastante alta para llegar ahí
+                    const target = btn.closest('.car-shared') || box;
+                    setTimeout(() => target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), reduce ? 0 : 460);
+                } else {
+                    // Replegar: se encoge hasta 0 y luego se oculta
+                    let ended = false;
+                    const done = () => { if (ended || btn.getAttribute('aria-expanded') === 'true') return; ended = true; box.hidden = true; updateReadMoreLabel(btn); };
+                    if (!reduce && wrap.animate) {
+                        const h = wrap.scrollHeight;
+                        wrap.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+                            { duration: 380, easing: 'cubic-bezier(.4, 0, .2, 1)' }).onfinish = done;
+                        setTimeout(done, 420);                          // por si el navegador no avisa del final
+                    } else done();
+                }
             });
         });
     }
@@ -1163,30 +1282,101 @@
         });
     }
 
+    // Subtipo de cada bloque (Tecnología / Videojuegos): pestañas dibujadas como un selector circular (.dial).
+    // La pestaña actual va a la izquierda y en grande; la otra, a la derecha y apagada; --a = giro del círculo, que suma media vuelta en cada cambio para
+    // girar siempre en el mismo sentido (los iconos giran al revés y se quedan derechos). Al lado, su nombre.
     function setupProjectTabs() {
-        document.querySelectorAll('.proj-tabs').forEach(list => {
+        document.querySelectorAll('.proj-kind[role="tablist"]').forEach(list => {
             const tabs = [...list.querySelectorAll('[role="tab"]')];
-            const select = (tab, focus) => {
+            const dial = list.querySelector('.dial');
+            const swap = list.querySelector('.dial-swap');
+            const label = list.querySelector('.dial-label');
+            const count = list.querySelector('.kind-count');
+            const sync = () => {
+                const cur = tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0];
+                if (label) label.textContent = cur.getAttribute('aria-label');
+                // nº de proyectos del subtipo actual
+                const panel = document.getElementById(cur.getAttribute('aria-controls'));
+                const n = panel ? panel.querySelectorAll('.car-slide').length : 0;
+                if (count) { count.textContent = n; count.title = n + ' ' + tr(n === 1 ? 'proj.count1' : 'proj.countN'); }
+            };
+
+            // Recorrido de un bloque por el borde del rectángulo, como por un rail (izquierda = activo, derecha = otro).
+            // Horario (dir 1): de la izquierda sube, cruza por arriba y baja a la derecha; de la derecha baja, cruza
+            // por abajo y sube a la izquierda. Antihorario (dir -1): al revés.
+            const L = ['-22px', '50%'], R = ['calc(100% + 16px)', '50%'];        // fuera del rombo, como en el CSS
+            const route = (from, to, dir) => {
+                const viaTop = (from === 'l') === (dir === 1);       // horario desde la izquierda o antihorario desde la derecha
+                const a = from === 'l' ? L : R, b = to === 'l' ? L : R;
+                // por los lados del rombo: del vértice de su lado al de arriba (o abajo) y de ahí al del otro lado
+                return [a, ['50%', viaTop ? '-20px' : 'calc(100% + 20px)'], b].map(([left, top]) => ({ left, top }));   // pasando por fuera del vértice
+            };
+
+            const FADE = 200;                                        // ms del fundido de salida del nombre y del contenido
+            let first = true;
+            // dir: 1 = sentido horario, -1 = antihorario
+            const select = (tab, focus, dir = 1) => {
+                const prev = tabs.find(t => t.getAttribute('aria-selected') === 'true');
+                const changed = !first && prev && prev !== tab;
                 tabs.forEach(t => {
                     const on = t === tab;
                     t.setAttribute('aria-selected', String(on));
                     t.tabIndex = on ? 0 : -1;
-                    const panel = document.getElementById(t.getAttribute('aria-controls'));
-                    if (!panel) return;
-                    if (!on && !panel.hidden) pauseVideos(panel);
-                    panel.hidden = !on;
+                    // posición en el rectángulo y, si cambia, recorrido por el borde
+                    const pos = on ? 'l' : 'r';
+                    if (changed && t.dataset.pos && t.dataset.pos !== pos && t.animate) {
+                        t.animate(route(t.dataset.pos, pos, dir), { duration: 700, easing: 'cubic-bezier(.65, 0, .35, 1)' });
+                    }
+                    t.dataset.pos = pos;
                 });
+                // Contenido y nombre: el anterior se desvanece y luego aparece el nuevo
+                const show = () => {
+                    tabs.forEach(t => {
+                        const panel = document.getElementById(t.getAttribute('aria-controls'));
+                        if (!panel) return;
+                        const on = t === tab;
+                        if (!on && !panel.hidden) pauseVideos(panel);
+                        panel.hidden = !on;
+                        panel.classList.remove('is-leaving');
+                    });
+                    sync();
+                    if (label) label.classList.remove('is-leaving');
+                    if (count) count.classList.remove('is-leaving');
+                };
+                if (changed) {
+                    const old = document.getElementById(prev.getAttribute('aria-controls'));
+                    if (old) old.classList.add('is-leaving');
+                    if (label) label.classList.add('is-leaving');
+                    if (count) count.classList.add('is-leaving');
+                    clearTimeout(list._fade);
+                    list._fade = setTimeout(show, FADE);
+                } else show();
+                first = false;
                 if (focus) tab.focus();
             };
             tabs.forEach((t, k) => {
                 t.addEventListener('click', () => select(t));
                 t.addEventListener('keydown', e => {
-                    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
                     if (!d) return;
                     e.preventDefault();
                     select(tabs[(k + d + tabs.length) % tabs.length], true);
                 });
             });
+            // Cambiar al siguiente subtipo: el botón del centro y la flecha de arriba giran en sentido horario;
+            // la flecha de abajo, en sentido antihorario
+            const step = dir => {
+                const cur = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+                select(tabs[(cur + dir + tabs.length) % tabs.length], false, dir);
+            };
+            if (swap) swap.addEventListener('click', () => {
+                step(1);
+                swap.classList.remove('is-spinning'); void swap.offsetWidth; swap.classList.add('is-spinning');
+            });
+            const swapBtn = list.querySelector('.dial-swap-btn');                // intercambiar, en sentido horario
+            if (swapBtn) swapBtn.addEventListener('click', () => step(1));
+            list._sync = sync;
+            select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);
         });
     }
 
@@ -1200,21 +1390,97 @@
             const prev = car.querySelector('.car-arrow.is-prev');
             const next = car.querySelector('.car-arrow.is-next');
             if (!slides.length || !prev || !next) return;
-            let cur = 0;
+            // Barra para recorrer los proyectos, encima del nombre: una marca por proyecto y, como tirador, el
+            // número del proyecto actual. Se puede arrastrar, pulsar una marca o usar las flechas del teclado.
+            const N = slides.length;
+            const pct = k => (N < 2 ? 0 : k / (N - 1) * 100) + '%';
+            const scrub = mk('div', 'car-scrub');
+            scrub.hidden = N < 2;
+            const rail = mk('div', 'car-scrub-rail');
+            const marks = slides.map((s, k) => {
+                const m = mk('span', 'car-scrub-mark' + (k === 0 || k === N - 1 ? ' is-end' : ''));   // los extremos, en rombo
+                m.style.left = pct(k);
+                rail.appendChild(m);
+                return m;
+            });
+            const knob = mk('button', 'car-scrub-knob');
+            knob.type = 'button';
+            knob.setAttribute('role', 'slider');
+            knob.setAttribute('aria-valuemin', '1');
+            knob.setAttribute('aria-valuemax', String(N));
+            rail.appendChild(knob);
+            scrub.appendChild(rail);
+            viewport.before(scrub);
+            let dragging = false;
+            const ratioAt = x => { const b = rail.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - b.left) / b.width)); };
+            const nearest = x => Math.round(ratioAt(x) * (N - 1));
+            knob.addEventListener('pointerdown', e => {
+                dragging = true;
+                knob.setPointerCapture(e.pointerId);
+                scrub.classList.add('is-dragging');
+            });
+            knob.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                knob.style.left = (ratioAt(e.clientX) * 100) + '%';         // el tirador sigue al dedo o al ratón
+                const k = nearest(e.clientX);
+                if (k !== cur) go(k);
+            });
+            const endDrag = () => {
+                if (!dragging) return;
+                dragging = false;
+                scrub.classList.remove('is-dragging');
+                knob.style.left = pct(cur);                                  // y al soltar, se ajusta a su marca
+            };
+            knob.addEventListener('pointerup', endDrag);
+            knob.addEventListener('pointercancel', endDrag);
+            rail.addEventListener('click', e => { if (e.target !== knob) go(nearest(e.clientX)); });
+            knob.addEventListener('keydown', e => {
+                const to = { ArrowLeft: cur - 1, ArrowDown: cur - 1, ArrowRight: cur + 1, ArrowUp: cur + 1, Home: 0, End: N - 1 }[e.key];
+                if (to === undefined) return;
+                e.preventDefault();
+                go(to);
+            });            // Descripción (texto, "Saber más", descargar): una sola zona fija bajo el carrusel. Al cambiar de proyecto,
+            // la del proyecto actual se coloca ahí y solo su texto aparece con fundido; el recuadro y los botones no se mueven.
+            const shared = mk('div', 'car-shared');
+            viewport.after(shared);
+            // Al final del texto, un botón para volver arriba (a la cabecera de Proyectos)
+            const toTop = mk('button', 'btn car-to-top');
+            toTop.type = 'button';
+            toTop.innerHTML = '<i class="fas fa-angle-double-up" aria-hidden="true"></i>';
+            // lleva al inicio de la descripción; solo se ve con "ver más" desplegado (CSS)
+            toTop.addEventListener('click', () => shared.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            shared.after(toTop);
+            slides.forEach(s => { s._desc = s.querySelector('.car-desc'); });
+            // Cabecera de cada proyecto: título y resumen a la izquierda; a la derecha, ir a la descripción y descargar
+            slides.forEach(s => {
+                const head = s.querySelector('.car-head');
+                if (!head) return;
+                const txt = mk('div', 'car-head-text');
+                while (head.firstChild) txt.appendChild(head.firstChild);
+                const acts = mk('div', 'car-head-actions');
+                const toText = mk('button', 'btn car-to-text');
+                toText.type = 'button';
+                toText.innerHTML = '<i class="fas fa-align-justify" aria-hidden="true"></i>';   // solo icono; el nombre va en aria-label/title
+                toText.addEventListener('click', () => shared.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+                acts.appendChild(toText);
+                const dl = s._desc && s._desc.querySelector('.btn-download');   // la descarga sube a la cabecera
+                if (dl) acts.appendChild(dl);
+                head.append(txt, acts);
+            });
+            let cur = 0, started = false;
 
-            // Alto del carrusel = el del proyecto visible; flechas a la altura del centro de sus clips
+            // Alto del carrusel = el del proyecto más alto (así la página no sube y baja al cambiar de proyecto);
+            // flechas a la altura del centro de los clips del proyecto visible
             const layout = () => {
                 const s = slides[cur];
                 if (!s.offsetHeight) return;                       // pestaña o sección oculta
-                viewport.style.height = s.offsetHeight + 'px';
+                // (el alto lo da el propio carril: el del proyecto más alto; no se fija a mano para que no quede desfasado)
                 const m = s.querySelector('.car-media');
                 if (m) car.style.setProperty('--arrow-y', (viewport.offsetTop + m.offsetTop + m.offsetHeight / 2) + 'px');
             };
 
             slides.forEach((s, k) => {
                 s.setAttribute('role', 'group');
-                const head = s.querySelector('.car-head');
-                if (head) head.prepend(mk('span', 'car-num'));
 
                 const media = s.querySelector('.car-media');
                 const items = media ? [...media.querySelectorAll('.media-item')] : [];
@@ -1243,6 +1509,15 @@
             function go(n) {
                 cur = Math.max(0, Math.min(slides.length - 1, n));
                 track.style.setProperty('--i', cur);
+                const d = slides[cur]._desc;
+                if (d && d.parentNode !== shared) {
+                    const old = shared.firstElementChild;                // la anterior vuelve a su proyecto (oculta)
+                    if (old) { const owner = slides.find(s => s._desc === old); if (owner) owner.appendChild(old); }
+                    shared.appendChild(d);
+                    car.classList.toggle('is-expanded', d.classList.contains('is-expanded'));
+                    if (started) { shared.classList.remove('is-swapping'); void shared.offsetWidth; shared.classList.add('is-swapping'); }
+                }
+                started = true;
                 slides.forEach((s, k) => {
                     const on = k === cur;
                     if (!on && s.classList.contains('is-active')) pauseVideos(s);
@@ -1251,16 +1526,25 @@
                     s.classList.toggle('is-after', k > cur);
                     // Los vecinos no se pueden enfocar ni usar (el propio slide sí recibe el clic)
                     [...s.children].forEach(c => { c.inert = !on; });
+                    if (s._desc) s._desc.inert = !on;
                     s.setAttribute('aria-hidden', String(!on));
                 });
                 prev.disabled = cur === 0;
                 next.disabled = cur === slides.length - 1;
+                // Tirador de la barra: número del proyecto actual, en su marca
+                knob.textContent = cur + 1;
+                knob.setAttribute('aria-valuenow', String(cur + 1));
+                knob.setAttribute('aria-valuetext', (cur + 1) + ' ' + tr('proj.of') + ' ' + N);
+                if (!dragging) knob.style.left = pct(cur);
+                marks.forEach((m, k) => m.classList.toggle('is-past', k <= cur));
                 layout();
             }
 
             const texts = () => slides.forEach((s, k) => {
-                const num = s.querySelector('.car-num');
-                if (num) { num.textContent = (k + 1) + ' / ' + slides.length; num.hidden = slides.length < 2; }
+                // botones de icono de la cabecera: su nombre, para lectores de pantalla y al pasar el ratón
+                s.querySelectorAll('.car-to-text').forEach(b => { b.setAttribute('aria-label', tr('proj.toText')); b.title = tr('proj.toText'); });
+                s.querySelectorAll('.car-head-actions .btn-download').forEach(b => { b.setAttribute('aria-label', tr('project.download')); b.title = tr('project.download'); });
+                toTop.setAttribute('aria-label', tr('proj.toTop')); toTop.title = tr('proj.toTop');
                 s.setAttribute('aria-label', (k + 1) + ' ' + tr('proj.of') + ' ' + slides.length);
                 s.querySelectorAll('.car-dot').forEach(d => d.setAttribute('aria-label', tr('proj.clip') + ' ' + d.dataset.n));
             });
@@ -1296,16 +1580,17 @@
     // un carrusel de proyectos, abre esas pestañas y lleva el carrusel hasta él. Devuelve dónde hacer scroll
     // (la cabecera de Proyectos) o null si no está en ninguna pestaña.
     function revealProject(el) {
-        const panels = [];
-        for (let p = el.closest('[role="tabpanel"]'); p; p = p.parentElement && p.parentElement.closest('[role="tabpanel"]')) panels.unshift(p);
-        if (!panels.length) return null;
-        panels.forEach(panel => {                               // de fuera adentro
+        const block = el.closest('.proj-block');
+        if (block) selectScope(block.id);                       // ámbito (Profesional / Formación)
+        const panel = el.closest('[role="tabpanel"]');          // subtipo (Tecnología / Videojuegos)
+        if (!block && !panel) return null;
+        if (panel) {
             const tab = document.querySelector('[role="tab"][aria-controls="' + panel.id + '"]');
             if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
-        });
+        }
         const car = el.closest('.carousel'), slide = el.closest('.car-slide');
         if (car && slide && car._goTo) car._goTo(slide);
-        return document.querySelector('.proj-head') || panels[0];
+        return document.querySelector('.proj-head') || block || panel;
     }
 
     /* ---------- Arranque ---------- */
@@ -1313,9 +1598,10 @@
     setupSettings();
     setupProjectTabs();
     setupCarousels();
+    setupScope();
     setupViews();
     setupNav();
-    setupContact();
+    setupReveals();
     setupReadMore();
     setupTimeline();
 
