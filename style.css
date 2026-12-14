@@ -487,8 +487,8 @@ a:focus-visible, button:focus-visible {
 .dial {
     position: relative;
     flex: none;
-    width: 67px;                                               /* un 20% menos que antes (84px) */
-    height: 67px;
+    width: 54px;                                               /* un 20% menos que antes (67px) */
+    height: 54px;
     margin: 0 26px 0 auto;                                     /* al lado derecho, con sitio para el subtipo inactivo */
 }
 /* Rombo como el del recuadro del año del cronograma (nº de proyectos): sus vértices izquierdo y derecho, en los
@@ -496,7 +496,7 @@ a:focus-visible, button:focus-visible {
 .dial::before {
     content: "";
     position: absolute;
-    inset: 9.8px;                                              /* cuadrado de diagonal = ancho del cuadro */
+    inset: 7.9px;                                              /* cuadrado de diagonal = ancho del cuadro */
     border: 3px solid var(--tl-ring);
     border-radius: 6px;
     background: var(--tl-line);
@@ -570,7 +570,7 @@ a:focus-visible, button:focus-visible {
     position: absolute;
     top: 50%; left: 50%;                                       /* centrado en el rectángulo */
     transform: translate(-50%, -50%);
-    font-size: 25px;                                           /* un 10% menos que antes (28px) */
+    font-size: 20px;                                           /* un 20% menos, como el rombo */
     font-weight: 700;
     line-height: 1;
     color: var(--tl-today-on);                                 /* oscuro sobre el rombo, como en el cronograma */
@@ -618,11 +618,24 @@ a:focus-visible, button:focus-visible {
 /* Cabecera del proyecto: título y resumen a la izquierda (alineados con el clip) y, a la derecha, los botones
    para ir a la descripción y para descargar (los pone index.js) */
 .car-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 24px; text-align: left; }
-.car-head-text { flex: 1 1 auto; min-width: 0; }                 /* si no cabe, el resumen pasa a dos líneas; los botones siguen a la derecha */
+.car-head-text { flex: 1 1 auto; min-width: 0; }
+/* Cabecera común encima de los clips (del ancho del clip); la de cada proyecto queda vacía y oculta */
+.car-shead { width: var(--w); margin: 0 auto; }
+.car-slide > .car-head { display: none; }
+.car-head-slot { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }   /* min-height (JS) = el título más alto: no salta al cambiar */
+.car-head-actions [hidden] { display: none; }
+/* Zona de botones de ancho fijo (el de los dos), alineada a la derecha: si se oculta uno, el título no cambia de ancho */
+.car-shead .car-head-actions { width: 98px; min-height: 44px; justify-content: flex-end; }
+/* Escritorio: título arriba y los botones en su misma línea (la del título mide lo mismo que los botones, 44px) */
+@media (min-width: 701px) {
+    .car-shead { align-items: flex-start; }
+    .car-shead .car-head-slot { justify-content: flex-start; }
+    .car-shead .car-head-actions { margin: 0; }
+}
 @media (max-width: 700px) {
-    .car-head { flex-wrap: wrap; }
-    .car-head .car-head-actions { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .car-head .car-head-actions .btn { padding: 6px 12px; font-size: 14px; }
+    .car-shead { flex-wrap: wrap; }
+    .car-shead .car-head-slot { flex: 1 1 100%; }
+    .car-shead .car-head-actions { width: 100%; margin: 0 0 12px; }   /* en móvil, fila propia bajo el título */
 }
 .car-head .title, .car-head .subtitle { text-align: left; }
 .car-head-actions { display: flex; flex: none; gap: 10px; margin-bottom: 18px; }

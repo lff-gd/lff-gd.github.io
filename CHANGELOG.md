@@ -5,6 +5,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-14
+
+### Cambiado
+- **Cabecera del carrusel de Proyectos**: ya no se desliza con el proyecto. Los botones **Ver descripción** y **Descargar** se quedan fijos (cada uno se oculta si el proyecto no tiene descripción o enlace de descarga), y el **título y el subtítulo** cambian con un fundido en el sentido del desplazamiento (el anterior sale hacia un lado y el nuevo entra desde el otro). La cabecera toma el alto del título más largo, así que los clips no suben ni bajan; en el móvil, los botones van en su propia fila, a la derecha, bajo el título.
+- Los botones **Ver descripción** y **Descargar** van a la **altura del título** del proyecto (en escritorio), en su misma línea.
+- El **rombo con el nº de proyectos** es un 20% más pequeño (y su número también).
+
 ## [0.3.6] - 2026-12-14
 
 ### Cambiado
