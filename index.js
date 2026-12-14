@@ -1451,22 +1451,53 @@
             toTop.addEventListener('click', () => shared.scrollIntoView({ behavior: 'smooth', block: 'start' }));
             shared.after(toTop);
             slides.forEach(s => { s._desc = s.querySelector('.car-desc'); });
-            // Cabecera de cada proyecto: título y resumen a la izquierda; a la derecha, ir a la descripción y descargar
+            // Cabecera común (fija, encima de los clips): a la izquierda, título y subtítulo del proyecto actual, que
+            // cambian con un fundido en el sentido del desplazamiento; a la derecha, los botones, que no se mueven:
+            // ir a la descripción (oculto si el proyecto no tiene) y descargar (oculto si no hay enlace)
+            const shead = mk('div', 'car-head car-shead');
+            const slot = mk('div', 'car-head-slot');
+            const acts = mk('div', 'car-head-actions');
+            const toText = mk('button', 'btn car-to-text');
+            toText.type = 'button';
+            toText.innerHTML = '<i class="fas fa-align-justify" aria-hidden="true"></i>';   // solo icono; el nombre va en aria-label/title
+            toText.addEventListener('click', () => shared.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+            const dl = mk('a', 'btn btn-download');
+            dl.target = '_blank';
+            dl.rel = 'noopener noreferrer';
+            dl.innerHTML = '<i class="fas fa-download" aria-hidden="true"></i>';
+            acts.append(toText, dl);
+            shead.append(slot, acts);
+            viewport.before(shead);
             slides.forEach(s => {
                 const head = s.querySelector('.car-head');
-                if (!head) return;
                 const txt = mk('div', 'car-head-text');
-                while (head.firstChild) txt.appendChild(head.firstChild);
-                const acts = mk('div', 'car-head-actions');
-                const toText = mk('button', 'btn car-to-text');
-                toText.type = 'button';
-                toText.innerHTML = '<i class="fas fa-align-justify" aria-hidden="true"></i>';   // solo icono; el nombre va en aria-label/title
-                toText.addEventListener('click', () => shared.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-                acts.appendChild(toText);
-                const dl = s._desc && s._desc.querySelector('.btn-download');   // la descarga sube a la cabecera
-                if (dl) acts.appendChild(dl);
-                head.append(txt, acts);
+                if (head) while (head.firstChild) txt.appendChild(head.firstChild);
+                s._txt = txt;                                      // título y subtítulo, para la cabecera común
+                const link = s._desc && s._desc.querySelector('.btn-download');
+                s._dl = link ? link.getAttribute('href') : '';
+                if (link) link.remove();
+                const intro = s._desc && s._desc.querySelector(':scope > .box-text p');
+                s._hasDesc = !!(intro && intro.textContent.trim() && !intro.classList.contains('proj-empty'));
             });
+            // Cambia el título y el subtítulo: el anterior sale y el nuevo entra, en el sentido del desplazamiento
+            const swapHead = (s, dir) => {
+                const old = slot.firstElementChild;
+                if (old === s._txt) return;
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const put = () => {
+                    slot.replaceChildren(s._txt);
+                    if (dir && !reduce && s._txt.animate) {
+                        s._txt.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: 'none' }],
+                            { duration: 260, easing: 'ease-out' });
+                    }
+                };
+                clearTimeout(slot._t);
+                if (old && dir && !reduce && old.animate) {
+                    old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 40}px)` }],
+                        { duration: 180, easing: 'ease-in', fill: 'forwards' });
+                    slot._t = setTimeout(() => { old.getAnimations().forEach(a => a.cancel()); put(); }, 180);
+                } else put();
+            };
             let cur = 0, started = false;
 
             // Alto del carrusel = el del proyecto más alto (así la página no sube y baja al cambiar de proyecto);
@@ -1474,6 +1505,14 @@
             const layout = () => {
                 const s = slides[cur];
                 if (!s.offsetHeight) return;                       // pestaña o sección oculta
+                // La cabecera común toma el alto del título + subtítulo más altos (medidos con copias invisibles)
+                let h = 0;
+                slides.forEach(o => {
+                    const c = o._txt.cloneNode(true);
+                    c.style.cssText = 'position:absolute;left:0;right:0;bottom:0;visibility:hidden';
+                    slot.appendChild(c); h = Math.max(h, c.offsetHeight); c.remove();
+                });
+                slot.style.minHeight = h + 'px';
                 // (el alto lo da el propio carril: el del proyecto más alto; no se fija a mano para que no quede desfasado)
                 const m = s.querySelector('.car-media');
                 if (m) car.style.setProperty('--arrow-y', (viewport.offsetTop + m.offsetTop + m.offsetHeight / 2) + 'px');
@@ -1507,7 +1546,12 @@
             });
 
             function go(n) {
+                const from = cur;
                 cur = Math.max(0, Math.min(slides.length - 1, n));
+                swapHead(slides[cur], started ? Math.sign(cur - from) : 0);
+                dl.hidden = !slides[cur]._dl;
+                if (slides[cur]._dl) dl.href = slides[cur]._dl;
+                toText.hidden = !slides[cur]._hasDesc;
                 track.style.setProperty('--i', cur);
                 const d = slides[cur]._desc;
                 if (d && d.parentNode !== shared) {
@@ -1542,8 +1586,8 @@
 
             const texts = () => slides.forEach((s, k) => {
                 // botones de icono de la cabecera: su nombre, para lectores de pantalla y al pasar el ratón
-                s.querySelectorAll('.car-to-text').forEach(b => { b.setAttribute('aria-label', tr('proj.toText')); b.title = tr('proj.toText'); });
-                s.querySelectorAll('.car-head-actions .btn-download').forEach(b => { b.setAttribute('aria-label', tr('project.download')); b.title = tr('project.download'); });
+                toText.setAttribute('aria-label', tr('proj.toText')); toText.title = tr('proj.toText');
+                dl.setAttribute('aria-label', tr('project.download')); dl.title = tr('project.download');
                 toTop.setAttribute('aria-label', tr('proj.toTop')); toTop.title = tr('proj.toTop');
                 s.setAttribute('aria-label', (k + 1) + ' ' + tr('proj.of') + ' ' + slides.length);
                 s.querySelectorAll('.car-dot').forEach(d => d.setAttribute('aria-label', tr('proj.clip') + ' ' + d.dataset.n));
