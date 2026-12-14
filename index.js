@@ -497,7 +497,7 @@
                 bar.style.setProperty('--h', (bottom - top) + 'px');
                 add(btn('tlv-node is-end' + (next ? ' is-ring' : ''), e), { left: x + 'px', top: top + 'px' });
                 if (e.x1 >= yBot) add(btn('tlv-node is-start', e), { left: x + 'px', top: bottom + 'px' });
-                anchors.push({ e, x, y: top });
+                anchors.push({ e, x, y: bottom });                 // como en escritorio: la etiqueta va al inicio del periodo
             } else {
                 add(btn('tlv-node is-diamond', e), { left: CX(0) + 'px', top: Y(e.x1) + 'px' });
                 anchors.push({ e, x: CX(0), y: Y(e.x1) });
