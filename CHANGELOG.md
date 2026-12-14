@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-14
+
+### Corregido
+- Cronograma vertical (móvil): las etiquetas de puestos y formación se unen al **nodo inicial** del periodo, como en escritorio (antes iban al nodo final).
+
 ## [0.3.4] - 2026-12-11
 
 ### Cambiado
