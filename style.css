@@ -169,7 +169,7 @@ html { overflow-anchor: none; }     /* al abrir/cerrar la tarjeta del cronograma
 * { font-family: var(--font-body); }
 
 /* Titulares */
-.logo, .section-title, .title, .subsection-title, .proj-tab, .proj-tab span, .car-num, .tl-title, .contact-head h2, .tl-today-tag {
+.logo, .section-title, .section-title span, .title, .kind-count, .subsection-title, .dial-label, .car-num, .tl-title, .tl-today-tag {
     font-family: var(--font-heading);
 }
 
@@ -264,7 +264,7 @@ hr {
     color: var(--btn-hover-text);
 }
 /* Pestaña activa: raya clara abajo (en el menú móvil, a la izquierda) */
-.navbar > a[aria-current="page"] { box-shadow: inset 0 -4px 0 var(--on-primary); }
+.navbar a[aria-current="page"] { box-shadow: inset 0 -4px 0 var(--on-primary); }
 
 .nav-toggle {
     display: none;
@@ -451,59 +451,144 @@ a:focus-visible, button:focus-visible {
 .proj-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px clamp(24px, 6vw, 96px);
+    align-items: center;
+    gap: 12px 18px;
     margin-bottom: 16px;
     padding-bottom: 10px;
-    border-bottom: 4px solid var(--primary);
+    border-bottom: 4px solid var(--scope-c);
+    transition: border-color .4s ease;
 }
-.proj-head .section-title { margin: 0; padding: 0; border: 0; }
-.proj-block { --c: var(--current); margin-top: 28px; padding-left: clamp(12px, 2vw, 24px); border-left: 4px solid var(--c); }
+/* La sección toma el color del ámbito elegido: verde en Formación, azul en Profesional (data-scope lo pone index.js) */
+#proyectos { --scope-c: var(--current); }                       /* tan ancha como Experiencia (.section-wide) */
+#proyectos[data-scope="study"] { --scope-c: var(--study); }
+.proj-head .section-title { margin: 0; padding: 0; border: 0; color: var(--scope-c); transition: color .4s ease; }
+.proj-block { --c: var(--current); margin-top: 28px; padding: 0 clamp(12px, 2vw, 24px); border-left: 4px solid var(--c); border-right: 4px solid var(--c); }   /* una barra a cada lado */
 .proj-block[data-scope="study"] { --c: var(--study); }
-.proj-block .title { font-size: clamp(24px, 3.4vw, 34px); }
+.proj-block .title { font-size: clamp(24px, 3.4vw, 34px); color: var(--c); }
 .proj-empty { margin: 4px 0 16px; font-style: italic; opacity: .75; color: var(--text-strong); }
 .proj-panel .proj-empty { margin-top: 24px; text-align: center; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Pestañas: la activa se rellena de su color (--c).
-   .proj-kind = subtipo (Tecnología / Videojuegos): píldora partida arriba a la izquierda del bloque, junto a la barra.
-   .proj-scope = ámbito (Profesional / Formación): dos recuadros en la cabecera, cada uno de su color. */
-.proj-tabs {
-    display: flex;
-    width: fit-content;
-    max-width: 100%;
-    overflow: hidden;
+/* Título "Proyectos: <ámbito>": el ámbito en su color y sin pasar a mayúsculas */
+.proj-scope-name { color: var(--current); text-transform: none; }
+.proj-scope-name[data-scope="study"] { color: var(--study); }
+
+/* Subtipo (Tecnología / Videojuegos): selector circular arriba a la izquierda del bloque, junto a la barra.
+   En el perímetro, el actual a la derecha y en grande (con brillo, alineado con su nombre) y el otro a la izquierda,
+   pequeño y apagado; el botón del centro
+   (icono "rehacer") los intercambia. --a = giro del círculo (lo pone index.js); los iconos giran al revés. */
+/* En la cabecera, tras "Proyectos: <ámbito>": › nombre del subtipo, nº de proyectos y el selector (del color del ámbito) */
+.proj-kind { --c: var(--scope-c); display: flex; flex: 1 1 auto; align-items: center; gap: 16px; }   /* llega hasta la derecha */
+.proj-kind[hidden] { display: none; }
+/* Selector de subtipo, al lado derecho de la cabecera (rombo con el nº de proyectos). Dentro, el nº de proyectos del subtipo;
+   en su borde izquierdo, el selector (flecha arriba + subtipo activo + flecha abajo, en un solo contenedor), y en
+   el derecho, el otro subtipo, pequeño y apagado. Al cambiar, los bloques recorren el borde como un rail. */
+.dial {
+    position: relative;
+    flex: none;
+    width: 67px;                                               /* un 20% menos que antes (84px) */
+    height: 67px;
+    margin: 0 26px 0 auto;                                     /* al lado derecho, con sitio para el subtipo inactivo */
 }
-.proj-kind { margin: 0 0 26px; border: 2px solid var(--c); border-radius: 999px; }
-.proj-scope { margin-bottom: 4px; border-radius: 8px; }
-.proj-scope .proj-tab { --c: var(--current); padding: 12px 34px; font-size: 22px; border: 2px solid var(--c); }
-.proj-scope .proj-tab:first-child { border-radius: 8px 0 0 8px; }
-.proj-scope .proj-tab:last-child { border-radius: 0 8px 8px 0; }
-.proj-scope .proj-tab[data-scope="study"] { --c: var(--study); }
-.proj-scope .proj-tab + .proj-tab { border-left-width: 0; }
-.proj-tab {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 28px;
-    background: transparent;
-    color: var(--text-strong);
-    font-size: 18px;
-    font-weight: 600;
+/* Rombo como el del recuadro del año del cronograma (nº de proyectos): sus vértices izquierdo y derecho, en los
+   bordes del cuadro; por sus lados se mueven los subtipos al cambiar */
+.dial::before {
+    content: "";
+    position: absolute;
+    inset: 9.8px;                                              /* cuadrado de diagonal = ancho del cuadro */
+    border: 3px solid var(--tl-ring);
+    border-radius: 6px;
+    background: var(--tl-line);
+    box-shadow: 0 0 0 2px var(--tl-line);
+    transform: rotate(45deg);
+}
+.dial-ring { position: absolute; inset: 0; }
+.dial-ico {
+    --s: .55;
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid var(--c);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--c);
+    font-size: 14px;
     cursor: pointer;
-    transition: background .3s ease, color .3s ease;
+    transform: translate(-50%, -50%) scale(var(--s));
+    opacity: .5;
+    transition: transform .65s cubic-bezier(.65, 0, .35, 1), box-shadow .3s ease, opacity .4s ease, filter .4s ease;
 }
-.proj-kind .proj-tab + .proj-tab { border-left: 2px solid var(--c); }
-.proj-tab i { color: var(--c); transition: color .3s ease; }
-.proj-tab:hover { background: var(--surface); }
-.proj-tab[aria-selected="true"] { background: var(--c); color: var(--bg); }
-.proj-tab[aria-selected="true"] i { color: inherit; }
+/* El activo, en el hueco del selector (borde izquierdo); el otro, en el borde derecho */
+/* Fuera del rombo, sin tocarlo: el activo a la izquierda de su vértice izquierdo y el otro a la derecha del derecho */
+.dial-ico[data-pos="l"] { left: -22px; }
+.dial-ico[data-pos="r"] { left: calc(100% + 16px); }
+.dial-ico:not([aria-selected="true"]) { opacity: 1; filter: brightness(.45) saturate(.6); }   /* apagado: tonos más oscuros */
+.dial-ico:not([aria-selected="true"]):hover { filter: brightness(.75) saturate(.8); }
+.dial-ico[aria-selected="true"] { --s: 1; opacity: 1; box-shadow: 0 0 12px var(--c); cursor: default; }
+
+/* Selector: un solo contenedor, del alto del subtipo activo, con el botón de intercambiar (sentido horario), una raya
+   vertical de separación y el hueco del subtipo, cuyo borde derecho coincide con el del contenedor. El centro del
+   subtipo queda sobre el borde izquierdo del rectángulo */
+.dial-group {
+    position: absolute;
+    left: 0; top: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    height: 32px;                                              /* como el subtipo activo */
+    border: 2px solid var(--tl-line);
+    border-radius: 7px;
+    background: var(--surface);
+    overflow: hidden;
+    margin-left: -22px;                                        /* sigue al subtipo activo, fuera del rombo */
+    transform: translate(calc(-100% + 16px), -50%);            /* su borde derecho = el del subtipo activo */
+}
+.dial-slot { width: 30px; }
+.dial-swap-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    padding: 0;
+    border-right: 2px solid var(--tl-line);                    /* separación entre el botón y el subtipo */
+    background: transparent;
+    color: var(--tl-line);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease;
+}
+.dial-swap-btn:hover { background: var(--c); color: var(--bg); }
+
+/* Nº de proyectos, dentro del rectángulo (a la derecha del selector) */
+.kind-count {
+    position: absolute;
+    top: 50%; left: 50%;                                       /* centrado en el rectángulo */
+    transform: translate(-50%, -50%);
+    font-size: 25px;                                           /* un 10% menos que antes (28px) */
+    font-weight: 700;
+    line-height: 1;
+    color: var(--tl-today-on);                                 /* oscuro sobre el rombo, como en el cronograma */
+    white-space: nowrap;
+    transition: opacity .2s ease;
+}
+
+.dial-label { font-size: clamp(30px, 5vw, 52px); font-weight: 600; color: var(--c); white-space: nowrap; transition: opacity .2s ease; }   /* como el título */
+.dial-label::before { content: "›"; margin-right: 14px; opacity: .7; }
+/* Al cambiar de subtipo: el nombre, el número y el contenido se desvanecen y aparecen los nuevos */
+.proj-panel { transition: opacity .2s ease; }
+.proj-panel:not([hidden]) { animation: view-in .4s ease backwards; }
+.dial-label.is-leaving, .kind-count.is-leaving, .proj-panel.is-leaving { opacity: 0; }
 
 /* Carrusel de proyectos: se ve uno (título, clips, descripción) y asoman los vecinos (solo sus clips, atenuados).
    --i = proyecto actual (lo pone index.js); --w = ancho del proyecto; --gap = hueco entre proyectos, donde van
    las flechas (más ancho que ellas, para que no tapen los clips); --arrow = tamaño de las flechas. */
-.carousel { --arrow: 58px; --gap: 84px; --nudge: 10px; --w: min(100% - 2 * var(--gap) - 120px, 700px); position: relative; }
+.carousel { --arrow: 58px; --gap: 84px; --nudge: 10px; --w: min(100% - 2 * var(--gap) - 120px, 840px); position: relative; }
 .car-viewport {
     overflow: hidden;
     overflow: clip;                                            /* que un #ancla no pueda desplazarlo */
@@ -530,9 +615,117 @@ a:focus-visible, button:focus-visible {
 .car-slide.is-after .car-media { transform-origin: left center; transform: translateX(calc(-1 * var(--nudge))) scale(.9); }
 .car-slide:not(.is-active):hover .car-media { opacity: .55; }
 
-.car-head { text-align: center; }
-.car-head .title, .car-head .subtitle { text-align: center; }
+/* Cabecera del proyecto: título y resumen a la izquierda (alineados con el clip) y, a la derecha, los botones
+   para ir a la descripción y para descargar (los pone index.js) */
+.car-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 24px; text-align: left; }
+.car-head-text { flex: 1 1 auto; min-width: 0; }                 /* si no cabe, el resumen pasa a dos líneas; los botones siguen a la derecha */
+@media (max-width: 700px) {
+    .car-head { flex-wrap: wrap; }
+    .car-head .car-head-actions { flex: 1 1 100%; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .car-head .car-head-actions .btn { padding: 6px 12px; font-size: 14px; }
+}
+.car-head .title, .car-head .subtitle { text-align: left; }
+.car-head-actions { display: flex; flex: none; gap: 10px; margin-bottom: 18px; }
+/* Botones de icono (como el tirador de la barra): círculos con borde del color del ámbito; el nombre va en el title */
+.car-head-actions .btn,
+.car-shared .car-actions .read-more-btn,
+.carousel .car-to-top {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-top: 0;
+    padding: 0;
+    border: 2px solid var(--c);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--tl-line);                                     /* icono blanco */
+    font-size: 17px;
+    box-shadow: 0 0 10px var(--c);
+    transition: background .25s ease, color .25s ease;
+}
+.car-head-actions .btn:hover,
+.car-shared .car-actions .read-more-btn:hover,
+.carousel .car-to-top:hover { background: var(--c); color: var(--bg); }
+/* Volver arriba: al final del texto, centrado */
+.carousel .car-to-top { display: none; margin: 26px auto 0; }
+.carousel.is-expanded .car-to-top { display: grid; }             /* solo con "ver más" desplegado */
+.car-head-actions .btn-download span { display: none; }      /* solo el icono */
+
+/* Descripción, sin recuadro y con el texto de la página: plegada mide siempre 5 líneas (si es más larga, se corta)
+   para que la página no suba y baje al cambiar de proyecto; debajo, centrado, el ojo ("Saber más"). Desplegada,
+   una raya separa el texto ampliado y, al final, los tres puntos vuelven a la versión reducida */
+.car-shared .box-text { margin: 0; padding: 0; border: 0; background: transparent; }
+.car-shared .box-text p { padding: 0; font-size: 17px; line-height: 1.6; color: var(--text-strong); }
+.car-shared .box-text :is(strong, b, .hl) { color: var(--c); }
+.car-shared .car-desc > .box-text { margin-top: 22px; }
+.car-shared .car-desc > .box-text p { min-height: 8em; }       /* 5 líneas (interlineado 1.6) */
+.car-shared .car-desc:not(.is-expanded) > .box-text p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+}
+/* Ver más / ver menos: en el centro de una raya que hace de límite del texto reducido y de separador; no se mueve:
+   el texto ampliado aparece debajo */
+.car-shared .car-desc { display: flex; flex-direction: column; }
+.car-shared .car-desc > .box-text { order: 0; }
+.car-shared .car-actions { order: 1; position: relative; justify-content: center; margin-top: 16px; }
+.car-shared .car-actions::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--c); transform: translateY(-50%); }
+.car-shared .car-actions .read-more-btn { position: relative; }
+.car-shared .more { order: 2; overflow: hidden; }                 /* para el despliegue / repliegue */
+.car-shared .more > .box-text { margin-top: 18px; }
 .car-head .subtitle { margin-bottom: 18px; }
+/* Contador del carrusel: arriba a la derecha, a la altura del título del proyecto; cambia sin animación */
+/* Barra para recorrer los proyectos (encima del nombre, del ancho del clip; no sale con un solo proyecto): línea
+   con una marca por proyecto (cuadrada; en los extremos, rombo) y, como tirador, un círculo con el número del proyecto actual */
+.car-scrub { width: var(--w); margin: 0 auto 10px; padding: 0 18px; box-sizing: border-box; }
+.car-scrub-rail { position: relative; height: 40px; cursor: pointer; touch-action: none; }
+.car-scrub-rail::before {                                     /* la línea, de la primera a la última marca */
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 2px;
+    transform: translateY(-50%);
+    background: var(--tl-line);
+    opacity: .6;
+}
+.car-scrub-mark {
+    position: absolute;
+    top: 50%;
+    width: 12px; height: 12px;
+    border: 2px solid var(--c);
+    background: var(--surface);
+    transform: translate(-50%, -50%);
+    transition: background .3s ease;
+}
+.car-scrub-mark.is-past { background: var(--c); }
+.car-scrub-mark.is-end { transform: translate(-50%, -50%) rotate(45deg); }   /* los extremos, en rombo: hacen de tope */
+.car-scrub-knob {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px; height: 36px;
+    padding: 0;
+    border: 2px solid var(--c);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text-strong);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: grab;
+    box-shadow: 0 0 10px var(--c);
+    transform: translate(-50%, -50%);
+    transition: left .45s cubic-bezier(.4, 0, .2, 1);
+}
+.car-scrub.is-dragging .car-scrub-knob { cursor: grabbing; transition: none; }
+.car-scrub-knob, .car-scrub-knob * { font-family: var(--font-heading); }
+/* Descripción fija bajo el carrusel (la mueve index.js); la de cada proyecto, oculta en su sitio */
+.car-slide > .car-desc { display: none; }
+.car-shared { width: var(--w); margin: 0 auto; }
+.car-shared.is-swapping .box-text p { animation: view-in .4s ease backwards; }   /* solo el texto cambia con fundido */
 .car-num {
     display: inline-block;
     margin-bottom: 8px;
@@ -595,17 +788,16 @@ a:focus-visible, button:focus-visible {
     cursor: pointer;
     transition: background .3s ease, color .3s ease, opacity .3s ease, top .45s ease;
 }
-.car-arrow.is-prev { left: calc((100% - var(--w)) / 2 - var(--gap) / 2); }
-.car-arrow.is-next { left: calc(100% - (100% - var(--w)) / 2 + var(--gap) / 2); }
+.car-arrow.is-prev { left: calc((100% - var(--w)) / 2 - var(--gap) / 2 + 8px); }   /* algo más hacia el centro */
+.car-arrow.is-next { left: calc(100% - (100% - var(--w)) / 2 + var(--gap) / 2 - 8px); }
 .car-arrow:hover { background: var(--c); color: var(--bg); }
 .car-arrow:disabled { opacity: 0; pointer-events: none; }
 
 @media (max-width: 700px) {
     .carousel { --arrow: 34px; --gap: 40px; --nudge: 2px; --w: calc(100% - 2 * var(--gap) - 16px); }
     .proj-block { padding-left: 10px; }
-    .proj-tab { gap: 8px; padding: 8px 14px; font-size: 15px; }
-    .proj-scope { width: 100%; }
-    .proj-scope .proj-tab { flex: 1; justify-content: center; padding: 10px 12px; font-size: 17px; }
+    .proj-kind { gap: 12px; }
+    .dial-label::before { margin-right: 8px; }
     .car-arrow { font-size: 14px; }
 }
 
@@ -1287,9 +1479,10 @@ a:focus-visible, button:focus-visible {
     .tlv-bar[data-status="current"], .tlv-node[data-status="current"] { animation: none; }
     :root, .tl-tick, .tl-year, .tl-today, .tl-bar, .tl-node, .tl-line, .tl-focus, .tl-detail, .tl-nav, .tl-nav::after,
     .tl-nav-half, .tl-window, .tl-label, .tl-group, .tlv-band, .tlv-year, .tl-stage, .tl-canvas, .tl-canvas .is-out, .tl-limit-shape, .flag, .theme-btn, .theme-btn i,
-    .lang-menu, .lang.is-open .lang-menu, .lang-opt, .contact, .contact.is-open, .contact-panel, .contact.is-open .contact-panel { transition: none; }
+    .lang-menu, .lang.is-open .lang-menu, .lang-opt, .reveal, .reveal.is-open, .reveal-panel, .reveal.is-open .reveal-panel { transition: none; }
     .tl-card.is-shown, .view:not([hidden]) { animation: none; }
-    .car-viewport, .car-track, .car-slide > *, .car-arrow, .proj-tab { transition: none; }
+    .car-viewport, .car-track, .car-slide > *, .car-arrow, .car-scrub-knob, .dial-ring, .dial-ico, .sign, .sign .reveal-txt { transition: none; }
+    .sign.is-swinging, .sign:hover, .dial-swap.is-spinning i { animation: none !important; }
     html { scroll-behavior: auto; }
 }
 
@@ -1502,28 +1695,30 @@ a:focus-visible, button:focus-visible {
 }
 
 /*******************************************************
-* CONTACTO (franja que se descubre en el menú)
-* Los enlaces del menú hacen de "tarjeta": al abrir, .contact-panel crece de 0 a --contact-w (ancho del
+* FRANJAS DESLIZANTES DEL MENÚ (.reveal: Proyectos y Contacto)
+* Los enlaces del menú hacen de "tarjeta": al abrir, .reveal-panel crece de 0 a --reveal-w (ancho del
 * contenido, lo mide index.js) y empuja los enlaces a la izquierda. El contenido está pegado a la derecha,
 * así que no se mueve: parece que la tarjeta se desliza y deja ver lo que había debajo. Al cerrar, al revés.
 *******************************************************/
-.contact { position: relative; display: flex; flex-shrink: 0; }
-.contact.is-open .contact-btn { background: var(--btn-hover-bg); color: var(--btn-hover-text); }
+.reveal { position: relative; display: flex; flex-shrink: 0; }
+.reveal.is-open .reveal-btn { background: var(--btn-hover-bg); color: var(--btn-hover-text); }
 
-.contact-panel {
+.reveal-panel {
     position: relative;
     display: flex;
     justify-content: flex-end;                                 /* contenido anclado a la derecha */
     flex-shrink: 0;                                            /* si no cabe, que se recorte el nombre, no la franja */
     width: 0;
     overflow: hidden;
+    overflow: clip visible;                                    /* recorta a los lados (efecto tarjeta); los carteles pueden colgar por debajo */
     background: var(--surface);
     color: var(--text-strong);
     transition: width .6s cubic-bezier(.65, 0, .35, 1);
 }
-.contact.is-open .contact-panel { width: var(--contact-w, 0px); }
+.reveal.is-open .reveal-panel { width: var(--reveal-w, 0px); }
+.reveal.is-settled .reveal-panel { transition: none; }          /* abierta: sigue al instante a su contenido */
 /* Sombra que proyecta la "tarjeta" (los enlaces) sobre la franja descubierta */
-.contact-panel::before {
+.reveal-panel::before {
     content: "";
     position: absolute;
     top: 0; bottom: 0; left: 0;
@@ -1532,22 +1727,21 @@ a:focus-visible, button:focus-visible {
     background: linear-gradient(to right, rgba(0, 0, 0, .55), transparent);
     pointer-events: none;
 }
-/* Rail decorativo arriba: una guía con un tope en cada extremo por la que parece deslizarse el menú.
+/* Rail decorativo arriba: una guía con un tope a la derecha por la que parece deslizarse el menú.
    Ocupa todo el ancho de la franja, así que se alarga a la vez que la tarjeta se aparta. */
-.contact-panel::after {
+.reveal-panel::after {
     content: "";
     position: absolute;
-    top: 6px; left: 8px; right: 8px;
-    height: 8px;
+    top: 5px; left: 0; right: 8px;                             /* por la izquierda, sin tope: pasa por detrás del botón */
+    height: 10px;
     background:
-        radial-gradient(circle, var(--accent) 2.5px, transparent 3px) left center / 8px 8px no-repeat,
-        radial-gradient(circle, var(--accent) 2.5px, transparent 3px) right center / 8px 8px no-repeat,
-        linear-gradient(var(--accent), var(--accent)) center / calc(100% - 8px) 2px no-repeat;
-    opacity: .5;
+        radial-gradient(circle, var(--tl-line) 3.5px, transparent 4px) right center / 10px 10px no-repeat,
+        linear-gradient(var(--tl-line), var(--tl-line)) left center / calc(100% - 5px) 3px no-repeat;   /* rail blanco */
+    opacity: .85;
     pointer-events: none;
 }
 
-.contact-inner {
+.reveal-inner {
     display: flex;
     flex: none;
     align-items: stretch;
@@ -1555,33 +1749,139 @@ a:focus-visible, button:focus-visible {
     padding: 14px 8px 0;                                       /* arriba, el sitio del rail */
 }
 
-.contact-list { display: flex; list-style: none; }
-.contact-list li { display: flex; }
-.contact-list li + li { border-left: 1px solid var(--grid); }
-.contact-list a {
+/* Proyectos: carteles colgados del rail con dos cuerdas (Profesional / Formación). El elegido, relleno de su
+   color y con una barra bajo el nombre; al elegirlo se balancea. El otro solo enseña el icono: al pasar el ratón oscila
+   suave y su nombre se despliega dentro del cartel.
+   Balanceo de cuerdas: los nudos se quedan fijos en el rail; las cuerdas giran sobre su nudo (--sw) y el cartel
+   se desplaza con ellas sin girar, como una tabla colgada de dos cuerdas paralelas (--cord = largo de la cuerda). */
+@property --sw { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+.signs-inner { align-items: flex-start; gap: 16px; padding: 0 18px 0 26px; }
+.sign {
+    --c: var(--current);
+    --cord: 14.5px;                                            /* del centro del nudo al borde de arriba del cartel */
+    position: relative;
+    margin-top: 10px;                                          /* los nudos, a la altura del rail */
+    padding: 16px 0 0;                                         /* las cuerdas */
+    background: transparent;
+    cursor: pointer;
+}
+.sign[data-scope="study"] { --c: var(--study); }
+/* Dos cuerdas, cada una con su nudo (aro) en el rail; giran sobre el nudo */
+.sign::before, .sign::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    width: 11px; height: 21px;
+    background:
+        radial-gradient(circle, var(--surface) 0 1.6px, var(--c) 2.4px 4.4px, transparent 5px) center top / 11px 11px no-repeat,
+        linear-gradient(var(--c), var(--c)) center 7px / 3px 14px no-repeat;   /* nudo y cuerda del color del cartel */
+    opacity: .9;
+    pointer-events: none;
+    transform: rotate(var(--sw));
+    transform-origin: 50% 5.5px;                               /* el centro del nudo */
+}
+.sign::before { left: 7px; }
+.sign::after { right: 7px; }
+.sign-board {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 14px;
-    color: var(--accent);
-    text-decoration: none;
-    transition: background .25s ease;
+    padding: 5px 12px;
+    border: 2px solid var(--c);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text-strong);
+    font-size: 15px;
+    white-space: nowrap;
+    box-shadow: 0 6px 12px var(--shadow);
+    /* el cartel sigue al extremo de las cuerdas */
+    transform: translate(calc(-1 * var(--cord) * sin(var(--sw))), calc(var(--cord) * (1 - cos(var(--sw)))));
+    transition: background .3s ease, color .3s ease, box-shadow .3s ease;
 }
-.contact-list a:hover { background: var(--grid); }
-.contact-list i { width: 26px; text-align: center; font-size: 24px; color: var(--accent); }
-.contact-txt { display: flex; flex-direction: column; line-height: 1.2; }
-.contact-label { font-size: 13px; opacity: .8; color: var(--text-strong); }
-.contact-val { font-size: 17px; color: var(--accent); text-decoration: underline; white-space: nowrap; }
+.sign-board i { color: var(--c); font-size: 16px; transition: color .3s ease; }
+.sign[aria-pressed="true"] .sign-board { background: var(--c); color: var(--bg); box-shadow: 0 0 14px var(--c); }
+.sign[aria-pressed="true"] .sign-board i { color: inherit; }
+/* Elegido: barra horizontal dentro del cartel, de un borde al otro, bajo el nombre */
+.sign-board::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 3px;
+    height: 3px;
+    background: var(--bg);
+    opacity: 0;
+    transform: scaleX(.3);
+    transition: opacity .3s ease, transform .35s ease;
+}
+.sign[aria-pressed="true"] .sign-board { padding-bottom: 9px; }
+.sign[aria-pressed="true"] .sign-board::after { opacity: .75; transform: none; }
+/* Nombre: oculto (solo el icono) salvo en el cartel elegido o con el ratón encima, donde se despliega */
+.sign .reveal-txt {
+    display: block;
+    max-width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-width .4s ease, margin-left .4s ease, opacity .3s ease;
+}
+.sign:is([aria-pressed="true"], :hover, :focus-visible) .reveal-txt { max-width: 160px; margin-left: 8px; opacity: 1; }
+.sign:not([aria-pressed="true"]) .sign-board { padding: 5px 14px; }
+
+.sign:hover { animation: sign-sway 1.8s ease-in-out infinite; }   /* también el elegido */
+@keyframes sign-sway {
+    0%, 100% { --sw: -12deg; }
+    50% { --sw: 12deg; }
+}
+.sign.is-swinging { animation: sign-swing 1.3s ease-out; }
+@keyframes sign-swing {
+    0% { --sw: 0deg; }
+    15% { --sw: 32deg; }
+    35% { --sw: -22deg; }
+    55% { --sw: 13deg; }
+    75% { --sw: -6deg; }
+    100% { --sw: 0deg; }
+}
+/* Al abrir la franja, los carteles bajan desde el rail */
+.signs-inner .sign { opacity: 0; translate: 0 -12px; transition: opacity .2s ease, translate .2s ease; }
+.reveal.is-open .signs-inner .sign { opacity: 1; translate: 0 0; transition: opacity .35s ease .3s, translate .35s ease .3s; }
+.reveal.is-open .signs-inner .sign + .sign { transition-delay: .38s, .38s; }
+
+/* Carpeta de Proyectos: cerrada; abierta cuando Proyectos está seleccionado (pestaña activa o franja abierta) */
+.folder-ico { display: inline-grid; }
+.folder-ico i { grid-area: 1 / 1; transition: opacity .3s ease, transform .3s ease; }
+.folder-ico .ico-open { opacity: 0; transform: scale(.85) rotate(-8deg); }
+#proj-open[aria-current="page"] .ico-open, .reveal.is-open #proj-open .ico-open { opacity: 1; transform: none; }
+#proj-open[aria-current="page"] .ico-closed, .reveal.is-open #proj-open .ico-closed { opacity: 0; transform: scale(.85); }
+/* Contacto: agenda cerrada que pasa a libro abierto con su franja abierta */
+.reveal.is-open #contact-open .ico-open { opacity: 1; transform: none; }
+.reveal.is-open #contact-open .ico-closed { opacity: 0; transform: scale(.85); }
+.reveal-txt { display: flex; flex-direction: column; line-height: 1.2; }
+.reveal-label { font-size: 13px; opacity: .8; color: var(--text-strong); }
+.reveal-val { font-size: 17px; color: var(--accent); text-decoration: underline; white-space: nowrap; }
 
 /* Al descubrirse, el contenido entra con un leve desplazamiento escalonado; al cerrar se apaga rápido */
-.contact-list li { opacity: 0; transform: translateX(14px); transition: opacity .2s ease, transform .2s ease; }
-.contact.is-open .contact-list li { opacity: 1; transform: none; transition: opacity .35s ease .3s, transform .35s ease .3s; }
-.contact.is-open .contact-list li + li { transition-delay: .38s; }
+/* Contacto: carteles del mismo estilo (correo y LinkedIn), los dos a la vista con su icono, etiqueta y dato
+   (misma tipografía y colores, algo más pequeña para caber en el alto del menú); al pasar el ratón oscilan. */
+.sign-contact { --c: var(--accent); text-decoration: none; }
+.sign.sign-contact .sign-board { gap: 0; padding: 2px 14px 3px 10px; }
+.sign.sign-contact .sign-board i { width: 22px; text-align: center; font-size: 19px; color: var(--accent); }
+.sign.sign-contact .reveal-txt { display: flex; flex-direction: column; max-width: none; margin-left: 10px; opacity: 1; line-height: 1.1; }
+/* Más compactos para que no sobresalgan del menú por debajo */
+.sign.sign-contact .reveal-label { font-size: 11px; }
+.sign.sign-contact .reveal-val { font-size: 14px; }
+.sign.sign-contact:hover .sign-board { box-shadow: 0 0 12px var(--c); }
 
-/* Menos sitio en la cabecera: solo los iconos (el dato sale al pasar el ratón, en el title) */
+/* Menos sitio en la cabecera: solo los iconos (el dato sale al pasar el ratón, en el title).
+   Contacto ocupa mucho más que Proyectos, así que se queda antes en solo iconos. */
 @media (min-width: 901px) and (max-width: 1600px) {
-    .contact-txt { display: none; }
-    .contact-list a { padding: 0 16px; }
+    #contact .reveal-txt { display: none; }
+    #contact .sign.sign-contact .sign-board { padding: 6px 12px; }
+    #contact .sign.sign-contact .reveal-txt { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+    #proj-nav .sign:not(:hover, :focus-visible) .reveal-txt { max-width: 0; margin-left: 0; opacity: 0; }   /* sin sitio: solo con el ratón encima */
+    #proj-nav .signs-inner { padding-right: 10px; }
+    #proj-nav .sign-board { padding: 6px 10px; }
 }
 
 /*******************************************************
@@ -1604,23 +1904,27 @@ a:focus-visible, button:focus-visible {
     }
     .navbar.open { display: flex; }
     .navbar > a, .nav-link { height: 52px; padding: 0 20px; }
-    .navbar > a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--on-primary); }
+    .navbar a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--on-primary); }
 
     /* Ajustes en una fila al final del menú; la lista de idiomas se abre hacia la derecha */
     .nav-tools { height: 64px; padding: 0 20px; border-top: 1px solid rgba(255, 255, 255, 0.25); }
     .nav-tools::before { display: none; }                    /* en móvil ya los separa la raya horizontal */
 
     /* Contacto: en el menú móvil se despliega hacia abajo, debajo de su botón (acordeón) */
-    .contact { flex-direction: column; }
-    .contact-panel, .contact.is-open .contact-panel { display: grid; justify-content: stretch; width: auto; }
-    .contact-panel { grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
-    .contact.is-open .contact-panel { grid-template-rows: 1fr; }
-    .contact-panel::before, .contact-panel::after { display: none; }
-    .contact-inner { flex-direction: column; width: auto; min-height: 0; overflow: hidden; padding: 0; }
-    .contact-list { flex-direction: column; }
-    .contact-list li + li { border-left: 0; border-top: 1px solid var(--grid); }
-    .contact-list a { flex: 1; padding: 12px 20px; }
-    .contact-val { white-space: normal; word-break: break-all; }
+    .reveal { flex-direction: column; }
+    .reveal-panel, .reveal.is-open .reveal-panel { display: grid; justify-content: stretch; width: auto; }
+    .reveal-panel { grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+    .reveal.is-open .reveal-panel { grid-template-rows: 1fr; }
+    .reveal-panel::before, .reveal-panel::after { display: none; }
+    .reveal-inner { flex-direction: column; width: auto; min-height: 0; overflow: hidden; padding: 0; }
+    #contact .signs-inner { flex-direction: column; align-items: stretch; }
+    .sign-contact .reveal-val { white-space: normal; word-break: break-all; }
+    .signs-inner { flex-direction: row; align-items: center; gap: 12px; padding: 14px 20px 16px; transition: padding .35s ease; }
+    .reveal:not(.is-open) .signs-inner { padding-top: 0; padding-bottom: 0; }   /* cerrado: sin hueco */
+    .sign { margin-top: 0; padding: 0; }
+    .sign::before, .sign::after { display: none; }
+    .sign .reveal-txt { max-width: none; margin-left: 8px; opacity: 1; }   /* en el móvil no hay ratón: los dos con nombre */
+    .reveal-val { white-space: normal; word-break: break-all; }
 }
 
 @media (max-width: 700px) {
