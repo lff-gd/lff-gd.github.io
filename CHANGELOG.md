@@ -5,6 +5,22 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-15
+
+### Añadido
+- **Clips propios** en los proyectos, además de los de YouTube: vídeos guardados en la carpeta `media/<id del proyecto>/` del repositorio, con sus controles y un fotograma de portada; al cambiar de clip o de proyecto se pausan. **DHM: Módulo de Integración** estrena 7 clips de la herramienta (hub de Jenkins, conectar Jenkins, generar, crear y programar builds, histórico y cronograma en marcha) en lugar del recuadro provisional.
+
+- Ficha completa de **DHM: Módulo de Integración** (Python, desarrollado con Claude Code): resumen, descripción detallada ("Saber más") y su entrada en "Proyectos destacados" del resumen de Experiencia, en español e inglés.
+- Los textos de los proyectos admiten **listas** (en el Excel, líneas que empiezan por "- "): cada elemento en su línea, con un rombo del color del ámbito.
+
+### Cambiado
+- **Leyenda del cronograma en dos filas**: *Experiencia:* Empleo actual | Empleo anterior | Proyecto laboral (si hay alguno) y *Formación:* Estudios académicos | Proyecto, cada una con el icono del menú.
+- Las **etiquetas** del cronograma y los recuadros del desglose cambian las letras T / E / P por **iconos**: maletín (experiencia) y birrete (formación), los mismos del menú, y carpeta (proyecto).
+- Al **desglosar** el cronograma, las barras de empleo y formación **suben desde la línea** hasta su carril (antes aparecían ya arriba), y los recuadros translúcidos de Experiencia y Formación ya no aparecen arriba para luego bajar: cuando todo está colocado, se **rellenan de izquierda a derecha** en su sitio.
+- Las etiquetas se **apilan menos**: su palito sale pasado el icono y, si no caben, se deslizan a los lados (en los periodos, a lo largo de su barra) antes de subir de fila. La vista completa pasa de 3 filas de etiquetas a 2.
+- Nuevos resúmenes de **Gloom Reaper** y **The Endless Fishing Sheep**, más cortos y con la lista de sus roles principales (también en inglés).
+- En el móvil, si un proyecto no tiene ni descripción ni descarga, no queda el hueco de la fila de botones.
+
 ## [0.3.7] - 2026-12-14
 
 ### Cambiado

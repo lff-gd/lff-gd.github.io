@@ -41,9 +41,6 @@
         'tl.band': 'Ver esta franja de 4 años',
         'tl.projects': 'proyectos',
         'tl.project1': 'proyecto',
-        'tl.key.job': 'T',             // letra inicial de las etiquetas: Trabajo, Estudio, Proyecto
-        'tl.key.study': 'E',
-        'tl.key.project': 'P',
         'tl.jobs': 'puestos o estudios',
         'tl.earlier': 'en años anteriores (pulsa para verlos)',
         'tl.later': 'en años posteriores (pulsa para verlos)',
@@ -173,6 +170,14 @@
         return m ? (m[2] ? m[2] + '/' + m[1] : m[1]) : value;
     }
 
+    // Icono del tipo (etiquetas y secciones): los del menú, maletín = experiencia y birrete = formación; carpeta = proyecto
+    const KEY_ICONS = { job: 'fa-briefcase', study: 'fa-graduation-cap', project: 'fa-folder' };
+    function keyIcon(type, className) {
+        const s = mk('span', className || 'tl-label-key');
+        s.innerHTML = '<i class="fas ' + (KEY_ICONS[type] || KEY_ICONS.project) + '" aria-hidden="true"></i>';
+        return s;
+    }
+
     function mk(tag, className, text) {
         const e = document.createElement(tag);
         if (className) e.className = className;
@@ -291,7 +296,7 @@
             lab.setAttribute('aria-hidden', 'true');
             lab.dataset.type = type; lab.dataset.status = status;
             if (scope) lab.dataset.scope = scope;
-            lab.appendChild(mk('span', 'tl-label-key', tr('tl.key.' + type)));     // T / E / P (W / S / P en inglés)
+            lab.appendChild(keyIcon(type));                          // maletín / birrete / carpeta, como en el menú
             lab.appendChild(mk('span', 'tl-label-text', loc(item.short) || title));
             lab.addEventListener('click', () => setActive(activeKey === key ? null : key));
             axis.appendChild(lab);
@@ -375,7 +380,7 @@
         ['job', 'study'].forEach(type => {
             const g = mk('div', 'tl-group is-out');
             g.dataset.type = type;
-            const key = mk('span', 'tl-group-key', tr('tl.key.' + type));
+            const key = keyIcon(type, 'tl-group-key');
             key.title = tr('tl.group.' + type);
             g.appendChild(key);
             tlCanvas.insertBefore(g, tlCanvas.firstChild);                  // debajo del eje
@@ -519,7 +524,7 @@
             lab.type = 'button';
             lab.setAttribute('aria-haspopup', 'dialog');
             lab.setAttribute('aria-label', e.title + ', ' + e.periodText);
-            lab.appendChild(mk('span', 'tl-label-key', tr('tl.key.' + e.type)));
+            lab.appendChild(keyIcon(e.type));
             const txt = mk('span', 'tlv-label-text');
             txt.append(mk('span', 'tlv-label-name', loc(e.item.short) || e.title), mk('span', 'tlv-label-period', e.periodText));
             lab.appendChild(txt);
@@ -743,24 +748,52 @@
         const rank = e => (e.x2 !== null && e.endNode.dataset.status === 'current') ? 0
             : ({ job: 1, study: 2, project: 3 })[e.type] || 3;
         // Reparte las etiquetas de una vista (desde f0, s años): devuelve las colocadas y las filas usadas
-        const pack = (f0, s) => {
+        // El palito sale pasado el icono del tipo (el icono queda a la izquierda del nodo). Para no subir de fila, la
+        // etiqueta puede deslizarse a los lados: su palito puede salir de cualquier punto de su borde inferior (pasado el
+        // icono) y, en los periodos, llegar a cualquier punto de la barra. Se elige el hueco libre más cercano a su sitio.
+        const keyW = narrow ? 21 : 27;                         // borde + icono + hueco: donde empieza el palito
+        const GAP = 8;
+        const packOrder = (f0, s, rigidFirst) => {
             const rowsUsed = [];                               // por fila, tramos [x, x + ancho] ocupados
             const placed = [];
+            const sx = f => padx + (f - f0) / s * (W - 2 * padx);
+            const maxX = w => W - 36 - w;                      // fuera del desvanecido del borde derecho
             tlEntries
-                .map(e => ({ e, ax: padx + (Math.max(e.x1, f0) - f0) / s * (W - 2 * padx), w: e.label.offsetWidth }))
-                .sort((a, b) => rank(a.e) - rank(b.e) || a.ax - b.ax)
+                .map(e => ({ e, ax: sx(Math.max(e.x1, f0)), w: e.label.offsetWidth }))
+                .sort((a, b) => (rigidFirst ? (a.e.x2 !== null) - (b.e.x2 !== null) : 0) || rank(a.e) - rank(b.e) || a.ax - b.ax)
                 .forEach(p => {
                     const last = p.e.x2 === null ? p.e.x1 : p.e.x2;
                     if (last < f0 || p.e.x1 > f0 + s) return;
-                    const x = Math.max(Math.min(p.ax - 8, W - 36 - p.w), 0);     // fuera del desvanecido de los bordes
-                    const free = r => (rowsUsed[r] || []).every(([a, b]) => x + p.w + 8 <= a || x >= b + 8);
-                    let r = 0;
-                    while (r < maxRows && !free(r)) r++;
-                    if (r >= maxRows) return;
+                    // Tramo al que puede llegar el palito: el nodo o, en un periodo, su parte visible (sin los extremos)
+                    const a0 = p.ax;
+                    const a1 = p.e.x2 === null ? a0 : Math.max(a0, sx(Math.min(p.e.x2, f0 + s)) - 10);
+                    const lo = Math.max(0, a0 - (p.w - GAP));          // posiciones de la etiqueta con el palito dentro
+                    const hi = Math.min(maxX(p.w), a1 - keyW);
+                    const want = Math.max(Math.min(a0 - keyW, maxX(p.w)), 0);
+                    const fits = (r, x) => (rowsUsed[r] || []).every(([a, b]) => x + p.w + GAP <= a || x >= b + GAP);
+                    let r = 0, x = null;
+                    for (; r < maxRows; r++) {
+                        if (fits(r, want)) { x = want; break; }
+                        if (hi < lo) continue;
+                        const cands = (rowsUsed[r] || []).flatMap(([a, b]) => [b + GAP, a - GAP - p.w])
+                            .filter(c => c >= lo && c <= hi && fits(r, c))
+                            .sort((m, n) => Math.abs(m - want) - Math.abs(n - want));
+                        if (cands.length) { x = cands[0]; break; }
+                    }
+                    if (x === null) return;
                     (rowsUsed[r] = rowsUsed[r] || []).push([x, x + p.w]);
-                    placed.push({ e: p.e, x, r, pole: p.ax - x });
+                    // Palito: lo más a la izquierda posible dentro del tramo, y siempre pasado el icono
+                    const poleAt = Math.min(Math.max(a0, x + keyW), Math.max(a1, x + keyW), x + p.w - GAP);
+                    placed.push({ e: p.e, x, r, pole: poleAt - x });
                 });
             return { placed, rows: rowsUsed.length };
+        };
+        // Dos intentos: por importancia, y con los que no se pueden mover (proyectos, un solo punto) primero, para que los
+        // periodos, que pueden deslizarse por su barra, busquen hueco después. Gana el que muestra más etiquetas y, a
+        // igualdad, el que usa menos filas.
+        const pack = (f0, s) => {
+            const a = packOrder(f0, s, false), b = packOrder(f0, s, true);
+            return (b.placed.length > a.placed.length || (b.placed.length === a.placed.length && b.rows < a.rows)) ? b : a;
         };
         const cur = pack(from, span);
         const placed = cur.placed;
@@ -790,11 +823,24 @@
         if (tlGroups) ['job', 'study'].forEach(type => {
             const g = tlGroups[type], gl = groupLanes[type];
             const show = split && !!gl;
-            out(g, !show);
-            if (!show) return;
+            const entering = show && g.classList.contains('is-out');
+            if (!show) { out(g, true); return; }
             const half = node / 2 + 6;
+            // Al aparecer, el recuadro no baja desde arriba: se coloca ya en su sitio (sin transición de top/alto) y se
+            // rellena de izquierda a derecha mientras la línea y los carriles bajan
+            if (entering) g.classList.add('is-entering');
             g.style.setProperty('--gd', (gl[1] * laneH + half) + 'px');                     // de la línea al borde de arriba
             g.style.setProperty('--gh', ((gl[1] - gl[0]) * laneH + 2 * half) + 'px');
+            out(g, false);
+            if (entering) {
+                void g.offsetWidth;
+                g.classList.remove('is-entering');
+                if (g.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    // Espera a que la línea y las barras terminen de moverse (.45s): hasta entonces queda recortado entero
+                    g.animate([{ clipPath: 'inset(-2px 100% -2px -2px)' }, { clipPath: 'inset(-2px -2px -2px -2px)' }],
+                        { duration: 600, delay: 470 + (type === 'study' ? 90 : 0), easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'backwards' });
+                }
+            }
         });
         tlCanvas.style.height = (lineY + 70) + 'px';
 
@@ -1277,6 +1323,7 @@
      * ====================================================================== */
     // Pausa los vídeos de YouTube de un elemento (los iframes llevan enablejsapi=1)
     function pauseVideos(el) {
+        el.querySelectorAll('video').forEach(v => v.pause());     // clips propios (carpeta media/)
         el.querySelectorAll('iframe').forEach(f => {
             try { f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); } catch (e) { /* aún sin cargar */ }
         });

@@ -124,6 +124,7 @@
 @property --btn-hover-text  { syntax: '<color>'; inherits: true; initial-value: #006688; }
 @property --hatch           { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --shadow          { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --lane            { syntax: '<number>'; inherits: false; initial-value: 0; }     /* carril de barras y nodos: registrado para que al desglosar suban desde la línea */
 @property --tl-line         { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --job-past        { syntax: '<color>'; inherits: true; initial-value: #4f74b3; }
 @property --study           { syntax: '<color>'; inherits: true; initial-value: #2fbf5f; }
@@ -636,6 +637,7 @@ a:focus-visible, button:focus-visible {
     .car-shead { flex-wrap: wrap; }
     .car-shead .car-head-slot { flex: 1 1 100%; }
     .car-shead .car-head-actions { width: 100%; margin: 0 0 12px; }   /* en móvil, fila propia bajo el título */
+    .car-shead .car-head-actions:not(:has(> :not([hidden]))) { display: none; }   /* sin botones, sin fila */
 }
 .car-head .title, .car-head .subtitle { text-align: left; }
 .car-head-actions { display: flex; flex: none; gap: 10px; margin-bottom: 18px; }
@@ -670,6 +672,9 @@ a:focus-visible, button:focus-visible {
    una raya separa el texto ampliado y, al final, los tres puntos vuelven a la versión reducida */
 .car-shared .box-text { margin: 0; padding: 0; border: 0; background: transparent; }
 .car-shared .box-text p { padding: 0; font-size: 17px; line-height: 1.6; color: var(--text-strong); }
+/* Listas de los textos (en el Excel, líneas que empiezan por "- "): una línea por elemento, con un rombo del color del ámbito */
+.box-text .li { display: block; position: relative; padding-left: 1.3em; }
+.box-text .li::before { content: ""; position: absolute; left: .25em; top: .62em; width: .4em; height: .4em; background: var(--c); transform: rotate(45deg); }
 .car-shared .box-text :is(strong, b, .hl) { color: var(--c); }
 .car-shared .car-desc > .box-text { margin-top: 22px; }
 .car-shared .car-desc > .box-text p { min-height: 8em; }       /* 5 líneas (interlineado 1.6) */
@@ -759,6 +764,8 @@ a:focus-visible, button:focus-visible {
 }
 .car-media .video-wrap { max-width: none; margin: 0; }
 .car-media img.media-item { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.car-media video.media-item { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: var(--surface); }   /* clips propios */
+.car-media .media-item[hidden] { display: none; }
 /* Proyecto sin clips todavía: recuadro provisional 16:9 */
 .media-empty {
     display: flex;
@@ -1039,7 +1046,7 @@ a:focus-visible, button:focus-visible {
 
 /* Todo lo que se coloca según la franja se desliza al cambiar de franja */
 .tl-tick, .tl-year, .tl-today, .tl-bar, .tl-node, .tl-line {
-    transition: left .5s ease, width .5s ease, height .3s ease, opacity .3s ease, transform .15s ease, filter .15s ease;
+    transition: left .5s ease, width .5s ease, height .3s ease, opacity .3s ease, transform .15s ease, filter .15s ease, --lane .45s cubic-bezier(.4, 0, .2, 1);
 }
 .tl-canvas .is-out {
     opacity: 0;
@@ -1229,15 +1236,13 @@ a:focus-visible, button:focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
-    margin-top: -12px;
+    width: 26px;
+    height: 26px;
+    margin-top: -13px;
     border-radius: 5px;
     background: var(--c);
     color: var(--tl-today-on);
-    font-family: var(--font-heading);
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 13px;                                   /* icono del grupo */
     pointer-events: auto;
     cursor: default;
 }
@@ -1265,6 +1270,7 @@ a:focus-visible, button:focus-visible {
     transition: left .5s ease, top .45s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, border-color .15s;
 }
 .tl-label.is-new { transition: none; }
+.tl-group.is-entering { transition: none; }       /* al aparecer se coloca ya en su sitio; index.js lo rellena de izquierda a derecha */
 .tl-label-text { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tl-label-key {                                         /* letra del tipo: T(rabajo) / E(studio) / P(royecto) */
     flex: none;
@@ -1276,11 +1282,10 @@ a:focus-visible, button:focus-visible {
     border-radius: 4px;
     background: var(--c);
     color: var(--tl-today-on);
-    font-family: var(--font-heading);
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 10px;                                    /* icono del tipo */
     line-height: 1;
-}.tl-label::after {                                      /* palito hasta el elemento */
+}
+.tl-label::after {                                      /* palito hasta el elemento */
     content: '';
     position: absolute;
     top: 100%;
@@ -1510,14 +1515,26 @@ a:focus-visible, button:focus-visible {
     padding: 0 6px;
 }
 .tl-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 26px;
-    list-style: none;
+    display: grid;
+    grid-template-columns: auto 1fr;                   /* título de la fila | elementos */
+    gap: 10px 14px;
+    align-items: center;
     font-size: 16px;
     color: var(--text-strong);
 }
-.lg { display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+.tl-legend-row { display: contents; }
+.tl-legend-title { font-family: var(--font-heading); font-weight: 600; white-space: nowrap; }
+.tl-legend-title i { width: 1.2em; margin-right: 4px; text-align: center; opacity: .85; }
+.tl-legend ul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; list-style: none; margin: 0; padding: 0; }
+.tl-legend li { display: flex; align-items: center; white-space: nowrap; }
+.tl-legend li + li::before { content: ""; width: 1px; height: 1.1em; margin: 0 14px; background: var(--text-strong); opacity: .35; }   /* separador | */
+.tl-legend li[hidden] { display: none; }
+@media (max-width: 700px) {
+    .tl-legend { gap: 10px 10px; font-size: 14px; }
+    .tl-legend ul { gap: 6px 16px; }
+    .tl-legend li + li::before { display: none; }   /* al partirse en líneas, el separador quedaría al principio */
+}
+.lg { display: inline-block; flex: none; width: 16px; height: 16px; margin-right: 8px; }
 .lg-job { border-radius: 50%; background: var(--job-past); }
 .lg-study { border-radius: 50%; background: var(--study); }
 .lg-project { border-radius: 2px; background: var(--study); transform: rotate(45deg) scale(.85); }
@@ -1946,7 +1963,7 @@ a:focus-visible, button:focus-visible {
     .tl-detail { grid-column: 1 / -1; }                                   /* la tarjeta ocupa todo el ancho */
     .tl-limit-btn { --b: 30px; }
     .tl-label { max-width: 140px; gap: 5px; padding: 2px 6px 2px 2px; font-size: 11px; }
-    .tl-label-key { width: 15px; height: 15px; font-size: 10px; }
+    .tl-label-key { width: 15px; height: 15px; font-size: 8px; }
     .tl-yearbox-txt { font-size: 14px; }
     .tl-limit-num { font-size: 13px; }
     .tl-title { font-size: 18px; }
