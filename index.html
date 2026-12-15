@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
     <!-- ?v=X.Y.Z: subirla en cada release para que los navegadores no mezclen el HTML nuevo con CSS/JS viejos de su cache -->
-    <link rel="stylesheet" href="style.css?v=0.3.7" />
+    <link rel="stylesheet" href="style.css?v=0.3.8" />
 
     <!-- Datos estructurados (schema.org) para buscadores y herramientas de selección. Mantener al día con la experiencia. -->
     <script type="application/ld+json">
@@ -174,15 +174,25 @@
                     </div>
                 </div>
                 <div class="tl-foot">
-                    <ul class="tl-legend" aria-hidden="true">
-                        <!-- Trabajo = azul (vivo si es el actual), formación = verde, proyectos = rombo del color de su ámbito.
-                             index.js oculta "Proyecto laboral" si no hay ninguno. -->
-                        <li><span class="lg lg-current"></span> <span data-i18n="tl.legend.current">Trabajo actual</span></li>
-                        <li><span class="lg lg-job"></span> <span data-i18n="tl.legend.job">Trabajo anterior</span></li>
-                        <li><span class="lg lg-study"></span> <span data-i18n="tl.legend.study">Formación</span></li>
-                        <li id="lg-project-work"><span class="lg lg-project is-work"></span> <span data-i18n="tl.legend.projectWork">Proyecto laboral</span></li>
-                        <li><span class="lg lg-project"></span> <span data-i18n="tl.legend.project">Proyecto de formación</span></li>
-                    </ul>
+                    <!-- Leyenda en dos filas: Experiencia (azul, vivo si es el actual) y Formación (verde); proyectos = rombo del
+                         color de su ámbito. index.js oculta "Proyecto laboral" si no hay ninguno en el cronograma. -->
+                    <div class="tl-legend" aria-hidden="true">
+                        <div class="tl-legend-row">
+                            <span class="tl-legend-title"><i class="fas fa-briefcase"></i> <span data-i18n="tl.legend.exp">Experiencia</span>:</span>
+                            <ul>
+                                <li><span class="lg lg-current"></span> <span data-i18n="tl.legend.current">Empleo actual</span></li>
+                                <li><span class="lg lg-job"></span> <span data-i18n="tl.legend.job">Empleo anterior</span></li>
+                                <li id="lg-project-work"><span class="lg lg-project is-work"></span> <span data-i18n="tl.legend.projectWork">Proyecto laboral</span></li>
+                            </ul>
+                        </div>
+                        <div class="tl-legend-row">
+                            <span class="tl-legend-title"><i class="fas fa-graduation-cap"></i> <span data-i18n="tl.legend.edu">Formación</span>:</span>
+                            <ul>
+                                <li><span class="lg lg-study"></span> <span data-i18n="tl.legend.study">Estudios académicos</span></li>
+                                <li><span class="lg lg-project"></span> <span data-i18n="tl.legend.project">Proyecto</span></li>
+                            </ul>
+                        </div>
+                    </div>
                     <!-- Botones de icono; index.js pone el icono y la etiqueta según el estado:
                          desglosar (tres líneas) / unir (una línea) y vista completa (maximizar) / franja actual (reducir) -->
                     <div class="tl-actions">
@@ -236,6 +246,10 @@
                     <section class="cv-col" aria-labelledby="cv-proj">
                         <h4 class="cv-col-title" id="cv-proj"><i class="fas fa-gamepad" aria-hidden="true"></i> <span data-i18n="cv.projects">Proyectos destacados</span></h4>
                         <ol class="cv-list">
+                            <li class="cv-item">
+                                <h5 class="cv-role"><a href="#p-dhm">DHM: Módulo de Integración</a></h5>
+                                <p class="cv-desc" data-i18n="cv.dhm.desc">Proyecto profesional (Python, Jenkins): módulo para generar de forma automática las builds de las aplicaciones de Movistar TV; diseño de UI/UX, programación y QA con IA.</p>
+                            </li>
                             <li class="cv-item">
                                 <h5 class="cv-role"><a href="#p-gloom-reaper">Gloom Reaper</a></h5>
                                 <p class="cv-desc" data-i18n="cv.gr.desc">Proyecto de Fin de Máster (UE 4.27, beat 'em up): diseño de los enemigos y de los niveles, y responsable del departamento de Diseño en un equipo de 35 personas.</p>
@@ -314,22 +328,32 @@
                 <div class="subsection proj-panel carousel" id="pro-tech" role="tabpanel" aria-labelledby="tab-pro-tech">
                     <div class="car-viewport">
                         <div class="car-track">
-                        <!-- DHM: ficha provisional, falta el contenido (rol, tecnologías, fechas, descripción, clips o imágenes) -->
                         <article class="project car-slide" id="p-dhm">
                             <div class="car-head">
                                 <h4 class="title">DHM: Módulo de Integración</h4>
-                                <p class="subtitle">Witbe</p>
+                                <p class="subtitle" data-i18n="p.dhm.sub">Python | Desarrollado con Claude Code</p>
                             </div>
                             <div class="car-media">
-                                <!-- Sin clips todavía: recuadro provisional. Sustituir por .media-item de vídeo o imagen -->
-                                <div class="media-item media-empty">
-                                    <i class="far fa-image" aria-hidden="true"></i>
-                                    <span data-i18n="proj.noMedia">Imágenes próximamente</span>
-                                </div>
+                                <!-- Clips propios (carpeta media/p-dhm/; #t=0.5 = fotograma que se ve antes de reproducir) -->
+                                <video class="media-item" src="media/p-dhm/0_jenkins_hub_completo.mp4#t=0.5" controls muted playsinline preload="metadata"></video>
+                                <video class="media-item" src="media/p-dhm/1_conectar_jenkins.mp4#t=0.5" controls muted playsinline preload="metadata"></video>
+                                <video class="media-item" src="media/p-dhm/2_generar_build.mp4#t=0.5" controls muted playsinline preload="metadata"></video>
+                                <video class="media-item" src="media/p-dhm/3_crear_build_cajon.mp4#t=0.5" controls muted playsinline preload="metadata"></video>
+                                <video class="media-item" src="media/p-dhm/4_programar_build.mp4#t=0.5" controls muted playsinline preload="metadata"></video>
+                                <video class="media-item" src="media/p-dhm/5_historico.mp4#t=0.5" controls muted playsinline preload="metadata"></video>
+                                <video class="media-item" src="media/p-dhm/6_cronograma_en_marcha.mp4#t=0.5" controls muted playsinline preload="metadata"></video>
                             </div>
                             <div class="car-desc">
                                 <div class="box-text">
-                                    <p class="proj-empty" data-i18n="p.dhm.intro">Ficha en preparación.</p>
+                                    <p data-i18n="p.dhm.intro">Desarrollo en <strong class="hl">1 mes</strong> de un módulo para la <strong class="hl">generación de builds de una forma más sencilla, automática e intuitiva</strong> de las aplicaciones de Movistar TV de distintas regiones y en distintos dispositivos utilizando <strong class="hl">Jenkins</strong>. Principales roles:<span class="li"><strong class="hl">Diseñador de UI/UX</strong>.</span><span class="li"><strong class="hl">Programador y QA utilizando IA</strong>.</span></p>
+                                </div>
+                                <div class="more">
+                                    <div class="box-text" id="more-dhm" hidden>
+                                        <p data-i18n="p.dhm.more">Este módulo surgió por la cantidad de tiempo que había que invertir en generar una build e instalarla en los dispositivos de prueba.<br /><br />A lo largo del día se generaban builds en Jenkins rellenando un formulario a mano: en la mayoría de los casos era una tarea repetitiva, pesada y con riesgo de equivocarse al introducir los datos.<br /><br />Por iniciativa propia, implementé esta funcionalidad en una herramienta interna que había desarrollado mi responsable de equipo para instalar las builds de forma remota en los dispositivos a partir de ficheros que se subían manualmente.</p>
+                                    </div>
+                                </div>
+                                <div class="car-actions">
+                                    <button type="button" class="btn read-more-btn" aria-expanded="false" aria-controls="more-dhm">Saber más</button>
                                 </div>
                             </div>
                         </article>
@@ -378,7 +402,7 @@
                             </div>
                             <div class="car-desc">
                                 <div class="box-text">
-                                    <p data-i18n="p.gr.intro">Durante 8 meses estuve colaborando en el desarrollo de este proyecto junto a un equipo de <strong class="hl">35 personas</strong>. Mi <strong class="hl">principal responsabilidad fue el diseño de los 2 enemigos</strong> que hay en el juego, así como su correspondiente parametrización. Otros aspectos relevantes que hice fueron el <b>diseño de niveles</b>, la parametrización del jugador y QA, participando en distintos playtestings para la recopilación de información y mejorar el juego.</p>
+                                    <p data-i18n="p.gr.intro">Participación de <strong class="hl">8 meses</strong> desarrollando este proyecto junto a un equipo de <strong class="hl">35 personas</strong>. Principales roles:<span class="li"><strong class="hl">Diseño de enemigos</strong>, los 2 que hay en el juego, así como su correspondiente parametrización.</span><span class="li"><strong class="hl">Diseño de niveles</strong>.</span><span class="li">Parametrización del jugador.</span><span class="li"><strong class="hl">Desempeño de funciones de QA</strong>, participando en distintos playtestings para recopilar información y mejorar el juego.</span></p>
                                 </div>
                                 <div class="more">
                                     <div class="box-text" id="more-gr" hidden>
@@ -438,7 +462,7 @@
                             </div>
                             <div class="car-desc">
                                 <div class="box-text">
-                                    <p data-i18n="p.efs.intro">En el transcurso de 48 horas y en colaboración con 5 personas llevamos a cabo este juego para otra JAM. <strong class="hl">En este proyecto, además de realizar mi papel como diseñador, también implementé tareas de programador de UI</strong>.</p>
+                                    <p data-i18n="p.efs.intro">Colaboración con 5 compañeros en el desarrollo de un videojuego en <strong class="hl">48 horas</strong> durante una JAM de Madrid in Game. Principales roles:<span class="li"><strong class="hl">Diseñador</strong>.</span><span class="li"><strong class="hl">Programador de UI</strong>.</span></p>
                                 </div>
                                 <div class="more">
                                     <div class="box-text" id="more-efs" hidden>
@@ -492,8 +516,8 @@
     <!-- EndPage -->
     <div class="endpage"></div>
 
-    <script src="translations.js?v=0.3.7"></script>
-    <script src="timeline-data.js?v=0.3.7"></script>
-    <script src="index.js?v=0.3.7"></script>
+    <script src="translations.js?v=0.3.8"></script>
+    <script src="timeline-data.js?v=0.3.8"></script>
+    <script src="index.js?v=0.3.8"></script>
 </body>
 </html>
